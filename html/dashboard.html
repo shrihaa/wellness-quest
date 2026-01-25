@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Wellness Challenge</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <div class="container">
+        <nav class="nav-bar">
+            <h2>🌟 Wellness Challenge</h2>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="challenges.html">Challenges</a>
+                <a href="my-challenges.html">My Challenges</a>
+                <button class="btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard">
+            <!-- User Profile Header -->
+            <div class="dashboard-header">
+                <div class="user-profile">
+                    <div class="user-info">
+                        <h2 id="welcomeMessage">Welcome back!</h2>
+                        <p id="userUsername"></p>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="userPoints">0</div>
+                            <div class="stat-label">Total Points</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="completedChallenges">0</div>
+                            <div class="stat-label">Completed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gamification Section -->
+            <div class="gamification-section">
+                <!-- Current Level -->
+                <div class="gamification-card">
+                    <h3>🏆 Current Level</h3>
+                    <div class="level-display">
+                        <div class="level-name" id="currentLevel">Loading...</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="levelProgress" style="width: 0%"></div>
+                        </div>
+                        <p id="levelInfo">0 / 0 points to next level</p>
+                    </div>
+                </div>
+
+                <!-- Streak Tracker -->
+                <div class="gamification-card">
+                    <h3>🔥 Current Streak</h3>
+                    <div class="streak-display">
+                        <div class="streak-number" id="currentStreak">0</div>
+                        <p>days in a row</p>
+                        <p style="color: #666; margin-top: 10px;">
+                            Longest: <strong id="longestStreak">0</strong> days
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Badges -->
+                <div class="gamification-card">
+                    <h3>🎖️ Earned Badges</h3>
+                    <div class="badge-list" id="badgeList">
+                        <p style="color: #666;">Complete challenges to earn badges!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Challenges -->
+            <div class="challenge-section">
+                <h2>Recent Challenges</h2>
+                <div class="challenges-grid" id="recentChallenges">
+                    <p>Loading challenges...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+    <script src="js/api.js"></script>
+</body>
+
+</html>
