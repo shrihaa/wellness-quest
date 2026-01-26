@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Wellness Challenge</title>
+    <link rel="stylesheet" href="../css/profile.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Hamburger Menu -->
+    <div class="hamburger-menu">
+        <button class="hamburger" onclick="toggleMenu(event)">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+        <nav class="menu-dropdown" id="menuDropdown">
+            <a href="index.html" class="menu-item">DASHBOARD</a>
+            <a href="challenges.html" class="menu-item">CHALLENGES</a>
+            <a href="profile.html" class="menu-item">PROFILE</a>
+        </nav>
+    </div>
+
+    <!-- Animated background shapes -->
+    <div class="bg-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="profile-container">
+        <!-- Header Section -->
+        <div class="profile-header">
+            <div class="user-icon">
+                <svg viewBox="0 0 100 100" width="80" height="80">
+                    <circle cx="50" cy="50" r="48" fill="#0a0a0a" stroke="#ffd700" stroke-width="4" />
+                    <circle cx="50" cy="40" r="15" fill="#ffd700" />
+                    <path d="M 25 75 Q 50 60 75 75" fill="#ffd700" />
+                </svg>
+            </div>
+            <div class="user-info">
+                <h1 class="username">USERNAME</h1>
+                <p class="total-points">Total Points: <span class="points-value">0</span></p>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- Left Column -->
+            <div class="left-column">
+                <!-- Friends List -->
+                <div class="card friends-card">
+                    <h2 class="card-title">FRIENDS</h2>
+                    <ul class="friends-list">
+                        <li class="friend-item">- Friend 1</li>
+                        <li class="friend-item">- Friend 2</li>
+                        <li class="friend-item">- Friend 3</li>
+                        <li class="friend-item">- Friend 4</li>
+                        <li class="friend-item">- Friend 5</li>
+                    </ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <button class="action-btn see-more-btn">SEE MORE</button>
+                <button class="action-btn friend-invite-btn">FRIEND INVITE</button>
+            </div>
+
+            <!-- Right Column -->
+            <div class="right-column">
+                <!-- Longest Streak -->
+                <div class="card streak-card">
+                    <h2 class="card-title">LONGEST STREAK</h2>
+                    <div class="streak-display">
+                        <div class="fire-icon">🔥</div>
+                        <p class="streak-days">000 days!</p>
+                    </div>
+                </div>
+
+                <!-- Highest Badge -->
+                <div class="card badge-card">
+                    <h2 class="card-title">HIGHEST BADGE ACHIEVED!</h2>
+                    <div class="badge-display">
+                        <div class="badge-icon">
+                            <svg viewBox="0 0 100 100" width="80" height="80">
+                                <polygon points="50,10 61,40 93,40 67,59 78,89 50,70 22,89 33,59 7,40 39,40"
+                                    fill="#ffd700" stroke="#00d4ff" stroke-width="3" />
+                            </svg>
+                        </div>
+                        <p class="badge-name">NAME OF BADGE</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom CTA -->
+        <div class="cta-section">
+            <p class="cta-text">Go to <a href="challenges.html" class="cta-link">challenges</a> to complete more
+                challenges & earn more points!</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('menuDropdown');
+            menu.classList.toggle('show');
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function (event) {
+            const menu = document.getElementById('menuDropdown');
+            const hamburger = document.querySelector('.hamburger');
+
+            if (!hamburger.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        });
+
+        // Sample data - you can replace this with actual user data
+        document.querySelector('.username').textContent = 'PLAYER_ONE';
+        document.querySelector('.points-value').textContent = '1250';
+        document.querySelector('.streak-days').textContent = '042 days!';
+        document.querySelector('.badge-name').textContent = 'GOLD CHAMPION';
+    </script>
+</body>
+
+</html>

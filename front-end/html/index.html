@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness Challenge</title>
+    <link rel="stylesheet" href="../css/index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Hamburger Menu -->
+    <div class="hamburger-menu">
+        <button class="hamburger" onclick="toggleMenu(event)">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+        <nav class="menu-dropdown" id="menuDropdown">
+            <a href="index.html" class="menu-item">DASHBOARD</a>
+            <a href="challenges.html" class="menu-item">CHALLENGES</a>
+            <a href="profile.html" class="menu-item">PROFILE</a>
+        </nav>
+    </div>
+
+    <!-- Animated background shapes -->
+    <div class="bg-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="container">
+        <div class="game-border">
+            <!-- Title Section -->
+            <h1 class="title">WELLNESS<br>CHALLENGE</h1>
+
+            <!-- Description -->
+            <p class="description">Complete one every day<br>to earn more points!</p>
+
+            <!-- Login Form -->
+            <div class="form-container">
+                <input type="text" class="input-field" placeholder="USERNAME" id="username">
+                <input type="password" class="input-field" placeholder="PASSWORD" id="password">
+                <button class="btn btn-secondary" onclick="logIn()">LOG IN</button>
+            </div>
+
+            <!-- Sign Up Link -->
+            <div class="signup-section">
+                <p class="signup-text">No account yet?</p>
+                <button class="btn btn-signup" onclick="signUp()">SIGN UP</button>
+            </div>
+
+            <!-- Decorative corners -->
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('menuDropdown');
+            menu.classList.toggle('show');
+            console.log('Menu toggled:', menu.classList.contains('show'));
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function (event) {
+            const menu = document.getElementById('menuDropdown');
+            const hamburger = document.querySelector('.hamburger');
+
+            if (!hamburger.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        });
+
+        function signIn() {
+            alert('Sign In clicked!');
+            // Add your sign in logic here
+        }
+
+        function logIn() {
+            alert('Log In clicked!');
+            // Add your log in logic here
+        }
+
+        function signUp() {
+            alert('Sign Up clicked!');
+            // Add your sign up logic here
+        }
+    </script>
+</body>
+
+</html>

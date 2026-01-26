@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenges - Wellness Challenge</title>
+    <link rel="stylesheet" href="../css/challenges.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="sun-icon">☀️</span>
+                <h1 class="site-title">Wellness Challenge</h1>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">Dashboard</a>
+                <a href="challenges.html" class="nav-link active">Challenges</a>
+                <a href="profile.html" class="nav-link">Profile</a>
+                <button class="logout-btn">Logout</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Animated background shapes -->
+    <div class="bg-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="container">
+        <!-- All Challenges Section -->
+        <section class="challenges-section">
+            <h2 class="section-title">All Challenges</h2>
+            <p class="section-description">Complete challenges to earn points and level up!</p>
+
+            <div class="challenges-list" id="challengesList">
+                <p class="loading-text">Loading challenges...</p>
+            </div>
+        </section>
+
+        <!-- Create New Challenge Section -->
+        <section class="create-section">
+            <div class="section-header">
+                <h2 class="section-title">Create New Challenge</h2>
+                <button class="close-btn" onclick="toggleCreateForm()">×</button>
+            </div>
+
+            <form class="create-form" id="createForm">
+                <div class="form-group">
+                    <label for="challengeDesc" class="form-label">Challenge Description</label>
+                    <textarea id="challengeDesc" class="form-textarea"
+                        placeholder="e.g., Take a 30-minute walk in nature" rows="4"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="pointReward" class="form-label">Point Reward</label>
+                    <input type="number" id="pointReward" class="form-input" placeholder="40" min="1">
+                    <p class="suggestion-text">Suggested: 10-20 points for easy, 30-50 for medium, 60+ for hard</p>
+                </div>
+
+                <button type="submit" class="create-btn">Create Challenge</button>
+            </form>
+        </section>
+
+        <!-- Complete Challenge Section -->
+        <section class="complete-section" id="completeSection" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title">Complete Challenge</h2>
+                <button class="close-btn" onclick="closeCompleteForm()">×</button>
+            </div>
+
+            <form class="complete-form" id="completeForm">
+                <div class="form-group">
+                    <label for="completionNote" class="form-label">How did you complete this challenge?</label>
+                    <textarea id="completionNote" class="form-textarea"
+                        placeholder="Share your experience... (Optional)" rows="4"></textarea>
+                </div>
+
+                <button type="submit" class="complete-btn">Mark as Complete</button>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        // Sample challenges data
+        const sampleChallenges = [
+            { id: 1, description: "Take a 30-minute walk in nature", points: 40, completed: false },
+            { id: 2, description: "Drink 8 glasses of water today", points: 20, completed: false },
+            { id: 3, description: "Meditate for 15 minutes", points: 30, completed: false },
+            { id: 4, description: "Complete a 20-minute workout", points: 50, completed: false },
+            { id: 5, description: "Read for 30 minutes", points: 25, completed: false }
+        ];
+
+        let challenges = [...sampleChallenges];
+        let currentChallengeId = null;
+
+        // Load challenges on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            displayChallenges();
+        });
+
+        function displayChallenges() {
+            const challengesList = document.getElementById('challengesList');
+
+            if (challenges.length === 0) {
+                challengesList.innerHTML = '<p class="loading-text">No challenges yet. Create one!</p>';
+                return;
+            }
+
+            challengesList.innerHTML = challenges.map(challenge => `
+                <div class="challenge-card ${challenge.completed ? 'completed' : ''}">
+                    <div class="challenge-content">
+                        <p class="challenge-description">${challenge.description}</p>
+                        <span class="challenge-points">+${challenge.points} pts</span>
+                    </div>
+                    <button 
+                        class="challenge-action-btn ${challenge.completed ? 'completed-btn' : ''}" 
+                        onclick="openCompleteForm(${challenge.id})"
+                        ${challenge.completed ? 'disabled' : ''}
+                    >
+                        ${challenge.completed ? '✓ Completed' : 'Complete'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleCreateForm() {
+            const form = document.getElementById('createForm');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function openCompleteForm(challengeId) {
+            currentChallengeId = challengeId;
+            document.getElementById('completeSection').style.display = 'block';
+            document.getElementById('completionNote').value = '';
+        }
+
+        function closeCompleteForm() {
+            document.getElementById('completeSection').style.display = 'none';
+            currentChallengeId = null;
+        }
+
+        // Handle create challenge form submission
+        document.getElementById('createForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const description = document.getElementById('challengeDesc').value.trim();
+            const points = parseInt(document.getElementById('pointReward').value);
+
+            if (!description || !points) {
+                alert('Please fill in all fields!');
+                return;
+            }
+
+            const newChallenge = {
+                id: challenges.length + 1,
+                description: description,
+                points: points,
+                completed: false
+            };
+
+            challenges.push(newChallenge);
+            displayChallenges();
+
+            // Reset form
+            document.getElementById('challengeDesc').value = '';
+            document.getElementById('pointReward').value = '';
+
+            alert('Challenge created successfully!');
+        });
+
+        // Handle complete challenge form submission
+        document.getElementById('completeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const note = document.getElementById('completionNote').value.trim();
+
+            const challenge = challenges.find(c => c.id === currentChallengeId);
+            if (challenge) {
+                challenge.completed = true;
+                displayChallenges();
+                closeCompleteForm();
+                alert(`Challenge completed! You earned ${challenge.points} points!`);
+            }
+        });
+    </script>
+</body>
+
+</html>
