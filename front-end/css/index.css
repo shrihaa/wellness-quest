@@ -365,3 +365,56 @@ body {
         font-size: 10px;
     }
 }
+
+/* Add these to your existing index.css */
+
+.password-hint {
+    display: block;
+    color: #888;
+    font-size: 11px;
+    margin-top: -5px;
+    margin-bottom: 15px;
+    text-align: left;
+    padding-left: 10px;
+}
+
+.password-rules {
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    border: 2px solid #4CAF50;
+    text-align: left;
+}
+
+.password-rules h3 {
+    color: #4CAF50;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.password-rules ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.password-rules li {
+    margin-bottom: 5px;
+    font-size: 12px;
+    transition: color 0.3s;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .password-hint {
+        font-size: 10px;
+    }
+
+    .password-rules {
+        padding: 10px;
+    }
+
+    .password-rules li {
+        font-size: 11px;
+    }
+}

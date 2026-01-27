@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness Challenge - Sign Up</title>
+    <link rel="stylesheet" href="../css/index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Hamburger Menu -->
+    <div class="hamburger-menu">
+        <button class="hamburger" onclick="toggleMenu(event)">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+        <nav class="menu-dropdown" id="menuDropdown">
+            <a href="characters.html" class="menu-item active">DASHBOARD</a>
+            <a href="challenges.html" class="menu-item">CHALLENGES</a>
+            <a href="profile.html" class="menu-item">PROFILE</a>
+        </nav>
+    </div>
+
+    <!-- Animated background shapes -->
+    <div class="bg-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="container">
+        <div class="game-border">
+            <!-- Title Section -->
+            <h1 class="title">WELLNESS<br>CHALLENGE</h1>
+
+            <!-- Description -->
+            <p class="description">Create Your Account</p>
+
+            <!-- Signup Form -->
+            <div class="form-container">
+                <input type="text" class="input-field" placeholder="USERNAME (min 5 chars)" id="signupUsername">
+                <small class="password-hint">Username must be at least 5 characters</small>
+
+                <input type="password" class="input-field" placeholder="PASSWORD" id="signupPassword">
+                <small class="password-hint">
+                    Password must contain: number, uppercase, lowercase, and special character (!@#$%)
+                </small>
+
+                <input type="password" class="input-field" placeholder="CONFIRM PASSWORD" id="confirmPassword">
+
+                <button class="btn btn-secondary" onclick="signUp()">CREATE ACCOUNT</button>
+            </div>
+
+            <!-- Login Link -->
+            <div class="signup-section">
+                <p class="signup-text">Already have an account?</p>
+                <button class="btn btn-signup" onclick="redirectToLogin()">LOG IN</button>
+            </div>
+
+            <!-- Password Requirements -->
+            <div class="password-rules">
+                <h3>Password Requirements:</h3>
+                <ul>
+                    <li id="ruleLength">✗ At least 8 characters</li>
+                    <li id="ruleNumber">✗ Contains a number (0-9)</li>
+                    <li id="ruleUppercase">✗ Contains uppercase letter (A-Z)</li>
+                    <li id="ruleLowercase">✗ Contains lowercase letter (a-z)</li>
+                    <li id="ruleSpecial">✗ Contains special character (!@#$%)</li>
+                </ul>
+            </div>
+
+            <!-- Decorative corners -->
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE_URL = 'http://localhost:3000';
+
+        // Password validation elements
+        const passwordRules = {
+            length: document.getElementById('ruleLength'),
+            number: document.getElementById('ruleNumber'),
+            uppercase: document.getElementById('ruleUppercase'),
+            lowercase: document.getElementById('ruleLowercase'),
+            special: document.getElementById('ruleSpecial')
+        };
+
+        // Real-time password validation
+        document.getElementById('signupPassword').addEventListener('input', validatePassword);
+
+        // Signup function
+        async function signUp() {
+            const username = document.getElementById('signupUsername').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Basic validation
+            if (!username || !password || !confirmPassword) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            if (username.length < 5) {
+                alert('Username must be at least 5 characters');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+
+            // Final password validation
+            if (!validatePasswordFinal(password)) {
+                alert('Please fix the password requirements before submitting.');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(data.message); // "account created"
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    window.location.href = data.redirect; // challenges.html
+                } else {
+                    if (data.errors) {
+                        alert(data.errors.join('\n'));
+                    } else {
+                        alert(data.message);
+                    }
+                }
+            } catch (error) {
+                console.error('Signup error:', error);
+                alert('Network error. Please try again.');
+            }
+        }
+
+        // Password validation functions
+        function validatePassword() {
+            const password = document.getElementById('signupPassword').value;
+
+            const hasLength = password.length >= 8;
+            const hasNumber = /\d/.test(password);
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasLowercase = /[a-z]/.test(password);
+            const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+            updateRuleUI(passwordRules.length, hasLength);
+            updateRuleUI(passwordRules.number, hasNumber);
+            updateRuleUI(passwordRules.uppercase, hasUppercase);
+            updateRuleUI(passwordRules.lowercase, hasLowercase);
+            updateRuleUI(passwordRules.special, hasSpecial);
+        }
+
+        function updateRuleUI(element, isValid) {
+            if (isValid) {
+                element.style.color = '#4CAF50';
+                element.textContent = '✓ ' + element.textContent.substring(2);
+            } else {
+                element.style.color = '#f44336';
+                element.textContent = '✗ ' + element.textContent.substring(2);
+            }
+        }
+
+        function validatePasswordFinal(password) {
+            const hasLength = password.length >= 8;
+            const hasNumber = /\d/.test(password);
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasLowercase = /[a-z]/.test(password);
+            const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+            return hasLength && hasNumber && hasUppercase && hasLowercase && hasSpecial;
+        }
+
+        // Redirect functions
+        function redirectToLogin() {
+            window.location.href = 'index.html';
+        }
+
+        // Hamburger Menu Functions
+        function toggleMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('menuDropdown');
+            menu.classList.toggle('show');
+        }
+
+        document.addEventListener('click', function (event) {
+            const menu = document.getElementById('menuDropdown');
+            const hamburger = document.querySelector('.hamburger');
+
+            if (!hamburger.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        });
+
+        // Enter key support for signup
+        document.getElementById('confirmPassword').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                signUp();
+            }
+        });
+    </script>
+</body>
+
+</html>
