@@ -193,22 +193,51 @@
                 characters!</p>
         </div>
     </div>
-
     <script>
-        // Sample user points - replace with actual user data
-        let userPoints = 1250;
-
-        // Character levels
-        let characterLevels = {
-            1: 1,
-            2: 1,
-            3: 1
-        };
+        // Menu toggle functionality
+        let menuOpen = false;
 
         function toggleMenu(event) {
-            event.stopPropagation();
+            event.stopPropagation(); // Prevent immediate closing
             const menu = document.getElementById('menuDropdown');
-            menu.classList.toggle('show');
+            const hamburger = document.querySelector('.hamburger');
+
+            // Create or get overlay
+            let overlay = document.querySelector('.menu-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'menu-overlay';
+                document.body.appendChild(overlay);
+
+                // Close menu when clicking overlay
+                overlay.addEventListener('click', closeMenu);
+            }
+
+            if (menuOpen) {
+                closeMenu();
+            } else {
+                menu.classList.add('show');
+                hamburger.classList.add('active');
+                overlay.classList.add('show');
+                menuOpen = true;
+            }
+        }
+
+        function closeMenu() {
+            const menu = document.getElementById('menuDropdown');
+            const hamburger = document.querySelector('.hamburger');
+            const overlay = document.querySelector('.menu-overlay');
+
+            if (menu) {
+                menu.classList.remove('show');
+            }
+            if (hamburger) {
+                hamburger.classList.remove('active');
+            }
+            if (overlay) {
+                overlay.classList.remove('show');
+            }
+            menuOpen = false;
         }
 
         // Close menu when clicking outside
@@ -216,56 +245,17 @@
             const menu = document.getElementById('menuDropdown');
             const hamburger = document.querySelector('.hamburger');
 
-            if (!hamburger.contains(event.target)) {
-                menu.classList.remove('show');
+            if (menuOpen && !menu.contains(event.target) && !hamburger.contains(event.target)) {
+                closeMenu();
             }
         });
 
-        function upgradeCharacter(charId) {
-            const currentLevel = characterLevels[charId];
-            const upgradeCost = 50;
-
-            if (currentLevel >= 3) {
-                alert('This character is already at max level!');
-                return;
+        // Close menu when pressing Escape key
+        document.addEventListener('keydown', function (event) {
+            if (menuOpen && event.key === 'Escape') {
+                closeMenu();
             }
-
-            if (userPoints < upgradeCost) {
-                alert('Not enough points! You need ' + upgradeCost + ' points to upgrade.');
-                return;
-            }
-
-            // Deduct points and upgrade
-            userPoints -= upgradeCost;
-            characterLevels[charId]++;
-
-            // Update display
-            document.getElementById('char' + charId + '-level').textContent = characterLevels[charId];
-
-            alert('Character upgraded to level ' + characterLevels[charId] + '! Points remaining: ' + userPoints);
-
-            // Disable button if max level
-            if (characterLevels[charId] >= 3) {
-                event.target.disabled = true;
-                event.target.textContent = 'MAX LEVEL';
-                event.target.classList.add('max-level');
-            }
-        }
-
-        function unlockCharacter(charName, cost) {
-            if (userPoints < cost) {
-                alert('Not enough points! You need ' + cost + ' points to unlock ' + charName + '.');
-                return;
-            }
-
-            const confirmed = confirm('Unlock ' + charName + ' for ' + cost + ' points?');
-
-            if (confirmed) {
-                userPoints -= cost;
-                alert(charName + ' unlocked! Points remaining: ' + userPoints);
-                // In a real app, you would update the UI and save to database
-            }
-        }
+        });
     </script>
 </body>
 

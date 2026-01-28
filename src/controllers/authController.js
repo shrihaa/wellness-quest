@@ -2,8 +2,9 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/userModel');
 
-// Secret key for JWT (in production, use environment variable)
-const JWT_SECRET = 'your-secret-key-change-this-in-production';
+const secretKey = process.env.JWT_SECRET_KEY;
+const tokenDuration = process.env.JWT_EXPIRES_IN;
+const tokenAlgorithm = process.env.JWT_ALGORITHM;
 
 const authController = {
     // Register/Signup
@@ -81,8 +82,8 @@ const authController = {
                     // Generate JWT token
                     const token = jwt.sign(
                         { user_id: newUserId, username: username },
-                        JWT_SECRET,
-                        { expiresIn: '24h' }
+                        secretKey,
+                        { expiresIn: tokenDuration, algorithm: tokenAlgorithm }
                     );
 
                     res.status(201).json({
@@ -94,7 +95,7 @@ const authController = {
                             username: username,
                             points: 0
                         },
-                        redirect: '/html/challenges.html'
+                        redirect: '/front-end/html/challenges.html'
                     });
                 });
             });
@@ -148,8 +149,8 @@ const authController = {
                 // Generate JWT token
                 const token = jwt.sign(
                     { user_id: user.user_id, username: user.username },
-                    JWT_SECRET,
-                    { expiresIn: '24h' }
+                    secretKey,
+                    { expiresIn: tokenDuration, algorithm: tokenAlgorithm }
                 );
 
                 res.json({
@@ -161,7 +162,7 @@ const authController = {
                         username: user.username,
                         points: user.points
                     },
-                    redirect: '/html/challenges.html'
+                    redirect: '/front-end/html/challenges.html'
                 });
             });
         });

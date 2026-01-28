@@ -65,7 +65,7 @@
 
                 <!-- Action Buttons -->
                 <button class="action-btn friend-invite-btn">FRIEND INVITE</button>
-                <a href="index.html" class="action-btn logout-btn-link">LOG OUT</a>
+                <a href="#" class="action-btn logout-btn-link" id="logoutBtn">LOG OUT</a>
             </div>
 
             <!-- Right Column -->
@@ -101,12 +101,51 @@
                 challenges & earn more points!</p>
         </div>
     </div>
-
     <script>
+        // Menu toggle functionality
+        let menuOpen = false;
+
         function toggleMenu(event) {
-            event.stopPropagation();
+            event.stopPropagation(); // Prevent immediate closing
             const menu = document.getElementById('menuDropdown');
-            menu.classList.toggle('show');
+            const hamburger = document.querySelector('.hamburger');
+
+            // Create or get overlay
+            let overlay = document.querySelector('.menu-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'menu-overlay';
+                document.body.appendChild(overlay);
+
+                // Close menu when clicking overlay
+                overlay.addEventListener('click', closeMenu);
+            }
+
+            if (menuOpen) {
+                closeMenu();
+            } else {
+                menu.classList.add('show');
+                hamburger.classList.add('active');
+                overlay.classList.add('show');
+                menuOpen = true;
+            }
+        }
+
+        function closeMenu() {
+            const menu = document.getElementById('menuDropdown');
+            const hamburger = document.querySelector('.hamburger');
+            const overlay = document.querySelector('.menu-overlay');
+
+            if (menu) {
+                menu.classList.remove('show');
+            }
+            if (hamburger) {
+                hamburger.classList.remove('active');
+            }
+            if (overlay) {
+                overlay.classList.remove('show');
+            }
+            menuOpen = false;
         }
 
         // Close menu when clicking outside
@@ -114,17 +153,19 @@
             const menu = document.getElementById('menuDropdown');
             const hamburger = document.querySelector('.hamburger');
 
-            if (!hamburger.contains(event.target)) {
-                menu.classList.remove('show');
+            if (menuOpen && !menu.contains(event.target) && !hamburger.contains(event.target)) {
+                closeMenu();
             }
         });
 
-        // Sample data - you can replace this with actual user data
-        document.querySelector('.username').textContent = 'PLAYER_ONE';
-        document.querySelector('.points-value').textContent = '1250';
-        document.querySelector('.streak-days').textContent = '042 days!';
-        document.querySelector('.badge-name').textContent = 'GOLD CHAMPION';
+        // Close menu when pressing Escape key
+        document.addEventListener('keydown', function (event) {
+            if (menuOpen && event.key === 'Escape') {
+                closeMenu();
+            }
+        });
     </script>
+
 </body>
 
 </html>

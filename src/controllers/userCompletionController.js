@@ -1,12 +1,14 @@
 const userCompletionModel = require('../models/userCompletionModel');
+const userModel = require('../models/userModel');
+const challengeModel = require('../models/wellnessChallengeModel');
 
 //function to create a completion in the usercompletion table
 module.exports.createCompletion = (req, res, next) => {
     //if there are missing data, return 400 Bad Request
     if (req.params.id == undefined || req.body.user_id == undefined || req.body.details == undefined) {
-        return res.status(400).json({ message: " Missing required fields" });
+        return res.status(400).json({ message: "Missing required fields" });
     }
-    
+
     const data = {
         challenge_id: req.params.id,
         user_id: req.body.user_id,
@@ -23,7 +25,9 @@ module.exports.createCompletion = (req, res, next) => {
         //if no rows were added, return 404 Not Found
         else {
             // saved the id of the newly added row to locals so that it can be used in the next function
-            res.locals.complete_id = results.insertId
+            res.locals.complete_id = results.insertId;
+            res.locals.challenge_id = req.params.id;
+            res.locals.user_id = req.body.user_id;
             // calls the next function listed in the routes
             next()
         }
@@ -33,13 +37,59 @@ module.exports.createCompletion = (req, res, next) => {
     //call function in the model to execute the sql queries
 }
 
-//function to create a completion in the usercompletion table
-module.exports.getCompletion = (req, res, next) => {
-    //if there are missing data, return 400 Bad Request
-    if (req.params.id == undefined || req.body.user_id == undefined || req.body.details == undefined) {
-        return res.status(400).json({ message: " Missing required fields" });
-    }
+// NEW FUNCTION: Add points to user after completion
+module.exports.addPointsToUser = (req, res, next) => {
+    const challengeData = {
+        challenge_id: res.locals.challenge_id
+    };
 
+    // First, get the challenge to find out how many points it's worth
+    challengeModel.getChallengeById(challengeData, (error, challengeResults) => {
+        if (error || !challengeResults || challengeResults.length === 0) {
+            console.error("Error getting challenge:", error);
+            return res.status(500).json({ message: "Error fetching challenge" });
+        }
+
+        const challenge = challengeResults[0];
+        const pointsToAdd = challenge.points;
+
+        // Get current user data
+        const userData = {
+            user_id: res.locals.user_id
+        };
+
+        userModel.getUsersById(userData, (error, userResults) => {
+            if (error || !userResults || userResults.length === 0) {
+                console.error("Error getting user:", error);
+                return res.status(500).json({ message: "Error fetching user" });
+            }
+
+            const user = userResults[0];
+            const newPoints = user.points + pointsToAdd;
+
+            // Update user points
+            const updateData = {
+                user_id: res.locals.user_id,
+                username: user.username,
+                points: newPoints
+            };
+
+            userModel.putUserById(updateData, (error, updateResults) => {
+                if (error) {
+                    console.error("Error updating points:", error);
+                    return res.status(500).json({ message: "Error updating points" });
+                }
+
+                res.locals.pointsEarned = pointsToAdd;
+                res.locals.totalPoints = newPoints;
+                next();
+            });
+        });
+    });
+};
+
+//function to get completion details after creating
+module.exports.getCompletion = (req, res, next) => {
     const data = {
         complete_id: res.locals.complete_id
     };
@@ -49,7 +99,13 @@ module.exports.getCompletion = (req, res, next) => {
             return res.status(500).json({ message: "Internal Server Error" });
         }
         else {
-            return res.status(201).json(results[0]);
+            // Include points earned in the response
+            const response = {
+                ...results[0],
+                points_earned: res.locals.pointsEarned,
+                total_points: res.locals.totalPoints
+            };
+            return res.status(201).json(response);
             //returns an object
         }
     }
@@ -85,4 +141,3 @@ module.exports.getUsersByChallengeId = (req, res, next) => {
     userCompletionModel.getUsersByChallengeId(data, callback);
     //call function in the model to execute the sql queries
 };
-

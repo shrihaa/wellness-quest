@@ -82,7 +82,7 @@
 
     <script>
         // API Base URL
-        const API_BASE_URL = 'http://localhost:3000';
+        const API_BASE_URL = 'http://localhost:3000/api';
 
         // Password validation elements
         const passwordRules = {
@@ -125,7 +125,7 @@
             }
 
             try {
-                const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

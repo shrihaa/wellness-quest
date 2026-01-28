@@ -4,10 +4,12 @@ const router = express.Router();
 //link other routes to main routes
 const challengesRoutes = require('./challengesRoutes.js');
 const usersRoutes = require('./usersRoutes.js');
+const authRoutes = require('./authRoutes.js');
 
 //defining route methods
 router.use("/challenges", challengesRoutes);
 router.use("/users", usersRoutes);
+router.use("/auth", authRoutes);
 
 
 module.exports = router;

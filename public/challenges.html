@@ -10,19 +10,21 @@
 </head>
 
 <body>
-    <!-- Hamburger Menu -->
-    <div class="hamburger-menu">
-        <button class="hamburger" onclick="toggleMenu(event)">
-            <span class="bar"></span>
-            <span class="bar"></span>
-            <span class="bar"></span>
-        </button>
-        <nav class="menu-dropdown" id="menuDropdown">
-            <a href="characters.html" class="menu-item">DASHBOARD</a>
-            <a href="challenges.html" class="menu-item">CHALLENGES</a>
-            <a href="profile.html" class="menu-item">PROFILE</a>
-        </nav>
-    </div>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="sun-icon">☀️</span>
+                <h1 class="site-title">Wellness Challenge</h1>
+            </div>
+            <nav class="nav-links">
+                <a href="characters.html" class="nav-link">Dashboard</a>
+                <a href="challenges.html" class="nav-link active">Challenges</a>
+                <a href="profile.html" class="nav-link">My Challenges</a>
+                <button class="logout-btn">Logout</button>
+            </nav>
+        </div>
+    </header>
 
     <!-- Animated background shapes -->
     <div class="bg-shapes">
@@ -32,9 +34,6 @@
     </div>
 
     <div class="container">
-        <!-- Page Title -->
-        <h1 class="page-title">CHALLENGES</h1>
-
         <!-- All Challenges Section -->
         <section class="challenges-section">
             <h2 class="section-title">All Challenges</h2>
@@ -104,22 +103,6 @@
         // Load challenges on page load
         window.addEventListener('DOMContentLoaded', () => {
             displayChallenges();
-        });
-
-        function toggleMenu(event) {
-            event.stopPropagation();
-            const menu = document.getElementById('menuDropdown');
-            menu.classList.toggle('show');
-        }
-
-        // Close menu when clicking outside
-        document.addEventListener('click', function (event) {
-            const menu = document.getElementById('menuDropdown');
-            const hamburger = document.querySelector('.hamburger');
-
-            if (!hamburger.contains(event.target)) {
-                menu.classList.remove('show');
-            }
         });
 
         function displayChallenges() {
