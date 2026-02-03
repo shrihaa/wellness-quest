@@ -95,7 +95,7 @@ const authController = {
                             username: username,
                             points: 0
                         },
-                        redirect: '/front-end/html/challenges.html'
+                        redirect: '/challenges.html'
                     });
                 });
             });
@@ -162,7 +162,7 @@ const authController = {
                         username: user.username,
                         points: user.points
                     },
-                    redirect: '/front-end/html/challenges.html'
+                    redirect: '/challenges.html'
                 });
             });
         });

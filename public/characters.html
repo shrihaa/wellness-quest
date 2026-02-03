@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Characters - Wellness Challenge</title>
-    <link rel="stylesheet" href="../css/characters.css">
+    <link rel="stylesheet" href="./css/characters.css">
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 </head>
 
@@ -32,58 +32,20 @@
     </div>
 
     <div class="container">
-        <!-- Page Title -->
-        <h1 class="page-title">CHARACTERS</h1>
+        <!-- Page Title with Points Display -->
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 class="page-title">CHARACTERS</h1>
+            <p style="font-size: 14px; color: #ffd700; margin-top: 10px;">
+                Your Points: <span id="user-points">0</span>
+            </p>
+        </div>
 
         <!-- My Characters Section -->
         <section class="characters-section">
             <h2 class="section-title">MY CHARACTERS</h2>
 
-            <div class="characters-grid">
-                <!-- Character 1 - Owned -->
-                <div class="character-card owned">
-                    <div class="character-image-placeholder">
-                        <!-- Image will be added later -->
-                        <div class="placeholder-text">Character Image</div>
-                    </div>
-                    <div class="character-info">
-                        <h3 class="character-name">SORCERER</h3>
-                        <div class="upgrade-section">
-                            <p class="upgrade-level">Level: <span id="char1-level">1</span> / 3</p>
-                            <button class="upgrade-btn" onclick="upgradeCharacter(1)">UPGRADE (50 pts)</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Character 2 - Owned -->
-                <div class="character-card owned">
-                    <div class="character-image-placeholder">
-                        <!-- Image will be added later -->
-                        <div class="placeholder-text">Character Image</div>
-                    </div>
-                    <div class="character-info">
-                        <h3 class="character-name">KNIGHT</h3>
-                        <div class="upgrade-section">
-                            <p class="upgrade-level">Level: <span id="char2-level">1</span> / 3</p>
-                            <button class="upgrade-btn" onclick="upgradeCharacter(2)">UPGRADE (50 pts)</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Character 3 - Owned -->
-                <div class="character-card owned">
-                    <div class="character-image-placeholder">
-                        <!-- Image will be added later -->
-                        <div class="placeholder-text">Character Image</div>
-                    </div>
-                    <div class="character-info">
-                        <h3 class="character-name">ZOOMER</h3>
-                        <div class="upgrade-section">
-                            <p class="upgrade-level">Level: <span id="char3-level">1</span> / 3</p>
-                            <button class="upgrade-btn" onclick="upgradeCharacter(3)">UPGRADE (50 pts)</button>
-                        </div>
-                    </div>
-                </div>
+            <div class="characters-grid" id="my-characters-grid">
+                <!-- Owned characters will be dynamically added here -->
             </div>
         </section>
 
@@ -91,99 +53,8 @@
         <section class="characters-section">
             <h2 class="section-title">ALL CHARACTERS</h2>
 
-            <div class="characters-grid">
-                <!-- Unlocked Characters -->
-                <div class="character-card unlocked">
-                    <div class="character-image-placeholder">
-                        <div class="placeholder-text">Character Image</div>
-                    </div>
-                    <div class="character-info">
-                        <h3 class="character-name">SORCERER</h3>
-                        <div class="unlock-section">
-                            <p class="unlocked-text">✓ UNLOCKED</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="character-card unlocked">
-                    <div class="character-image-placeholder">
-                        <div class="placeholder-text">Character Image</div>
-                    </div>
-                    <div class="character-info">
-                        <h3 class="character-name">KNIGHT</h3>
-                        <div class="unlock-section">
-                            <p class="unlocked-text">✓ UNLOCKED</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="character-card unlocked">
-                    <div class="character-image-placeholder">
-                        <div class="placeholder-text">Character Image</div>
-                    </div>
-                    <div class="character-info">
-                        <h3 class="character-name">ZOOMER</h3>
-                        <div class="unlock-section">
-                            <p class="unlocked-text">✓ UNLOCKED</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Locked Characters -->
-                <div class="character-card locked">
-                    <div class="character-image-placeholder locked-image">
-                        <div class="lock-overlay">🔒</div>
-                        <div class="placeholder-text">Character Image</div>
-                    </div>
-                    <div class="character-info">
-                        <h3 class="character-name">MAGE</h3>
-                        <div class="unlock-section">
-                            <button class="unlock-btn" onclick="unlockCharacter('MAGE', 500)">UNLOCK (500 pts)</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="character-card locked">
-                    <div class="character-image-placeholder locked-image">
-                        <div class="lock-overlay">🔒</div>
-                        <div class="placeholder-text">Character Image</div>
-                    </div>
-                    <div class="character-info">
-                        <h3 class="character-name">WIZARD</h3>
-                        <div class="unlock-section">
-                            <button class="unlock-btn" onclick="unlockCharacter('WIZARD', 750)">UNLOCK (750
-                                pts)</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="character-card locked">
-                    <div class="character-image-placeholder locked-image">
-                        <div class="lock-overlay">🔒</div>
-                        <div class="placeholder-text">Character Image</div>
-                    </div>
-                    <div class="character-info">
-                        <h3 class="character-name">BARD</h3>
-                        <div class="unlock-section">
-                            <button class="unlock-btn" onclick="unlockCharacter('BARD', 1000)">UNLOCK (1000
-                                pts)</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="character-card locked">
-                    <div class="character-image-placeholder locked-image">
-                        <div class="lock-overlay">🔒</div>
-                        <div class="placeholder-text">Character Image</div>
-                    </div>
-                    <div class="character-info">
-                        <h3 class="character-name">STORY TELLER</h3>
-                        <div class="unlock-section">
-                            <button class="unlock-btn" onclick="unlockCharacter('STORY TELLER', 1500)">UNLOCK (1500
-                                pts)</button>
-                        </div>
-                    </div>
-                </div>
+            <div class="characters-grid" id="all-characters-grid">
+                <!-- All characters will be dynamically added here -->
             </div>
         </section>
 
@@ -193,23 +64,291 @@
                 characters!</p>
         </div>
     </div>
+
+    <!-- Character Preview Modal -->
+    <div id="character-modal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modal-character-name" class="modal-title"></h2>
+            <div class="level-carousel">
+                <button class="carousel-btn prev-btn" onclick="previousLevel()">‹</button>
+                <div class="level-preview">
+                    <img id="modal-character-img" src="" alt="Character">
+                    <p id="modal-level-text" class="level-text">Level 1</p>
+                </div>
+                <button class="carousel-btn next-btn" onclick="nextLevel()">›</button>
+            </div>
+            <div class="level-dots">
+                <span class="dot" onclick="goToLevel(1)"></span>
+                <span class="dot" onclick="goToLevel(2)"></span>
+                <span class="dot" onclick="goToLevel(3)"></span>
+            </div>
+        </div>
+    </div>
     <script>
+        // All characters data
+        const allCharactersData = {
+            'sorcerer': { name: 'SORCERER', cost: 0, level: 1, maxLevel: 3, owned: true },
+            'knight': { name: 'KNIGHT', cost: 0, level: 1, maxLevel: 3, owned: true },
+            'zoomer': { name: 'ZOOMER', cost: 0, level: 1, maxLevel: 3, owned: true },
+            'mage': { name: 'MAGE', cost: 500, level: 1, maxLevel: 3, owned: false },
+            'wizard': { name: 'WIZARD', cost: 750, level: 1, maxLevel: 3, owned: false },
+            'bard': { name: 'BARD', cost: 1000, level: 1, maxLevel: 3, owned: false },
+            'storyteller': { name: 'STORY TELLER', cost: 1500, level: 1, maxLevel: 3, owned: false }
+        };
+
+        // User points
+        let userPoints = 0;
+
+        // Load game state from localStorage
+        function loadGameState() {
+            // Load points
+            const savedPoints = localStorage.getItem('userPoints');
+            if (savedPoints) {
+                userPoints = parseInt(savedPoints);
+            } else {
+                userPoints = 1000000; // Starting points for testing
+                savePoints();
+            }
+            updatePointsDisplay();
+
+            // Load character states
+            const savedCharacters = localStorage.getItem('charactersData');
+            if (savedCharacters) {
+                const loaded = JSON.parse(savedCharacters);
+                Object.keys(loaded).forEach(key => {
+                    if (allCharactersData[key]) {
+                        allCharactersData[key] = { ...allCharactersData[key], ...loaded[key] };
+                    }
+                });
+            }
+        }
+
+        // Save game state to localStorage
+        function saveGameState() {
+            localStorage.setItem('charactersData', JSON.stringify(allCharactersData));
+            savePoints();
+        }
+
+        function savePoints() {
+            localStorage.setItem('userPoints', userPoints.toString());
+        }
+
+        function updatePointsDisplay() {
+            document.getElementById('user-points').textContent = userPoints;
+        }
+
+        // Render all characters
+        function renderCharacters() {
+            renderMyCharacters();
+            renderAllCharacters();
+        }
+
+        // Render My Characters section
+        function renderMyCharacters() {
+            const grid = document.getElementById('my-characters-grid');
+            grid.innerHTML = '';
+
+            Object.keys(allCharactersData).forEach(charId => {
+                const char = allCharactersData[charId];
+                if (char.owned) {
+                    const card = createOwnedCharacterCard(charId, char);
+                    grid.appendChild(card);
+                }
+            });
+        }
+
+        // Render All Characters section
+        function renderAllCharacters() {
+            const grid = document.getElementById('all-characters-grid');
+            grid.innerHTML = '';
+
+            Object.keys(allCharactersData).forEach(charId => {
+                const char = allCharactersData[charId];
+                const card = createCharacterCard(charId, char);
+                grid.appendChild(card);
+            });
+        }
+
+        // Create owned character card (for My Characters section)
+        function createOwnedCharacterCard(charId, char) {
+            const card = document.createElement('div');
+            card.className = 'character-card owned';
+
+            const imagePath = char.level === 1 ? `./imgs/${charId}.png` : `./imgs/${charId}(${char.level}).png`;
+
+            card.innerHTML = `
+                <div class="character-image-placeholder" onclick="openCharacterModal('${charId}')" style="cursor: pointer;">
+                    <img src="${imagePath}" alt="${char.name}" id="${charId}-img" class="character-img">
+                </div>
+                <div class="character-info">
+                    <h3 class="character-name">${char.name}</h3>
+                    <div class="upgrade-section">
+                        <p class="upgrade-level">Level: <span id="${charId}-level">${char.level}</span> / ${char.maxLevel}</p>
+                        <button class="upgrade-btn" id="${charId}-btn" onclick="upgradeCharacter('${charId}')">
+                            ${char.level >= char.maxLevel ? 'MAX LEVEL' : 'UPGRADE (50 pts)'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Disable button if max level
+            if (char.level >= char.maxLevel) {
+                const btn = card.querySelector('.upgrade-btn');
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            }
+
+            return card;
+        }
+
+        // Create character card (for All Characters section)
+        function createCharacterCard(charId, char) {
+            const card = document.createElement('div');
+
+            if (char.owned) {
+                card.className = 'character-card unlocked';
+                const imagePath = char.level === 1 ? `./imgs/${charId}.png` : `./imgs/${charId}(${char.level}).png`;
+
+                card.innerHTML = `
+                    <div class="character-image-placeholder" onclick="openCharacterModal('${charId}')" style="cursor: pointer;">
+                        <img src="${imagePath}" alt="${char.name}" class="character-img">
+                    </div>
+                    <div class="character-info">
+                        <h3 class="character-name">${char.name}</h3>
+                        <div class="unlock-section">
+                            <p class="unlocked-text">✓ UNLOCKED</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                card.className = 'character-card locked';
+
+                card.innerHTML = `
+                    <div class="character-image-placeholder locked-image" onclick="openCharacterModal('${charId}')" style="cursor: pointer;">
+                        <div class="lock-overlay">🔒</div>
+                        <img src="./imgs/${charId}.png" alt="${char.name}" class="character-img" style="filter: brightness(0.4);">
+                    </div>
+                    <div class="character-info">
+                        <h3 class="character-name">${char.name}</h3>
+                        <div class="unlock-section">
+                            <button class="unlock-btn" onclick="unlockCharacter('${charId}')">
+                                UNLOCK (${char.cost} pts)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return card;
+        }
+
+        // Upgrade character function
+        function upgradeCharacter(charId) {
+            const char = allCharactersData[charId];
+            const upgradeCost = 50;
+
+            // Check if already at max level
+            if (char.level >= char.maxLevel) {
+                alert('Character is already at maximum level!');
+                return;
+            }
+
+            // Check if user has enough points
+            if (userPoints < upgradeCost) {
+                alert(`Not enough points! You need ${upgradeCost} points but only have ${userPoints}.`);
+                return;
+            }
+
+            // Confirm upgrade
+            const confirmUpgrade = confirm(
+                `Upgrade ${char.name} to level ${char.level + 1}?\n\nCost: ${upgradeCost} points\nYour points: ${userPoints}`
+            );
+
+            if (confirmUpgrade) {
+                // Deduct points
+                userPoints -= upgradeCost;
+
+                // Upgrade character
+                char.level++;
+
+                // Save and update display
+                saveGameState();
+                updatePointsDisplay();
+                renderCharacters();
+
+                alert(`${char.name} upgraded to level ${char.level}!`);
+            }
+        }
+
+        // Unlock character function
+        function unlockCharacter(charId) {
+            const char = allCharactersData[charId];
+
+            // Check if already owned
+            if (char.owned) {
+                alert('You already own this character!');
+                return;
+            }
+
+            // Check if user has enough points
+            if (userPoints < char.cost) {
+                alert(`Not enough points! You need ${char.cost} points but only have ${userPoints}.`);
+                return;
+            }
+
+            // Confirm unlock
+            const confirmUnlock = confirm(
+                `Unlock ${char.name}?\n\nCost: ${char.cost} points\nYour points: ${userPoints}\n\nAfter unlock: ${userPoints - char.cost} points`
+            );
+
+            if (confirmUnlock) {
+                // Deduct points
+                userPoints -= char.cost;
+
+                // Unlock character
+                char.owned = true;
+
+                // Save and update display
+                saveGameState();
+                updatePointsDisplay();
+                renderCharacters();
+
+                alert(`${char.name} unlocked successfully!`);
+            }
+        }
+
+        // Reset progress function (for testing)
+        function resetProgress() {
+            if (confirm('Reset all progress? This will give you 1000 points and reset all characters.')) {
+                localStorage.removeItem('charactersData');
+                localStorage.removeItem('userPoints');
+                location.reload();
+            }
+        }
+
+        // Add points function (for testing)
+        function addTestPoints(amount) {
+            userPoints += amount;
+            savePoints();
+            updatePointsDisplay();
+            alert(`Added ${amount} points! Total: ${userPoints}`);
+        }
+
         // Menu toggle functionality
         let menuOpen = false;
 
         function toggleMenu(event) {
-            event.stopPropagation(); // Prevent immediate closing
+            event.stopPropagation();
             const menu = document.getElementById('menuDropdown');
             const hamburger = document.querySelector('.hamburger');
 
-            // Create or get overlay
             let overlay = document.querySelector('.menu-overlay');
             if (!overlay) {
                 overlay = document.createElement('div');
                 overlay.className = 'menu-overlay';
                 document.body.appendChild(overlay);
-
-                // Close menu when clicking overlay
                 overlay.addEventListener('click', closeMenu);
             }
 
@@ -240,7 +379,6 @@
             menuOpen = false;
         }
 
-        // Close menu when clicking outside
         document.addEventListener('click', function (event) {
             const menu = document.getElementById('menuDropdown');
             const hamburger = document.querySelector('.hamburger');
@@ -250,11 +388,90 @@
             }
         });
 
-        // Close menu when pressing Escape key
         document.addEventListener('keydown', function (event) {
             if (menuOpen && event.key === 'Escape') {
                 closeMenu();
             }
+        });
+
+        // Testing commands - accessible from browser console
+        window.addPoints = function (amount) {
+            addTestPoints(amount || 100);
+        };
+
+        window.resetGame = function () {
+            resetProgress();
+        };
+
+        // Modal functionality for viewing all character levels
+        let currentModalChar = null;
+        let currentModalLevel = 1;
+
+        function openCharacterModal(charId) {
+            currentModalChar = charId;
+            const char = allCharactersData[charId];
+            currentModalLevel = 1;
+
+            document.getElementById('modal-character-name').textContent = char.name;
+            updateModalDisplay();
+            document.getElementById('character-modal').style.display = 'flex';
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.id === 'character-modal' || event.target.className === 'close-btn') {
+                document.getElementById('character-modal').style.display = 'none';
+                currentModalChar = null;
+            }
+        }
+
+        function updateModalDisplay() {
+            if (!currentModalChar) return;
+
+            const imagePath = currentModalLevel === 1
+                ? `./imgs/${currentModalChar}.png`
+                : `./imgs/${currentModalChar}(${currentModalLevel}).png`;
+
+            document.getElementById('modal-character-img').src = imagePath;
+            document.getElementById('modal-level-text').textContent = `Level ${currentModalLevel}`;
+
+            // Update dots
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, index) => {
+                if (index === currentModalLevel - 1) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        function nextLevel() {
+            if (currentModalLevel < 3) {
+                currentModalLevel++;
+                updateModalDisplay();
+            }
+        }
+
+        function previousLevel() {
+            if (currentModalLevel > 1) {
+                currentModalLevel--;
+                updateModalDisplay();
+            }
+        }
+
+        function goToLevel(level) {
+            currentModalLevel = level;
+            updateModalDisplay();
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function () {
+            loadGameState();
+            renderCharacters();
+
+            console.log('🎮 Testing Commands:');
+            console.log('addPoints(amount) - Add points (default 100)');
+            console.log('resetGame() - Reset all progress');
         });
     </script>
 </body>
