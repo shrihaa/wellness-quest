@@ -9,6 +9,6 @@ router.post('/', userController.checkUsernameExists, userController.createUserna
 router.get('/', userController.getAllUsers)
 router.get('/:id', userController.getUserById)
 router.put('/:id', userController.checkConflict, userController.updateUserById, userController.getUserById)
-
+router.delete('/:id', userController.deleteUserById);
 
 module.exports = router;

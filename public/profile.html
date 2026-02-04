@@ -42,8 +42,8 @@
                 </svg>
             </div>
             <div class="user-info">
-                <h1 class="username">USERNAME</h1>
-                <p class="total-points">Total Points: <span class="points-value">0</span></p>
+                <h1 class="username" id="usernameDisplay">USERNAME</h1>
+                <p class="total-points">Total Points: <span class="points-value" id="pointsDisplay">0</span></p>
             </div>
         </div>
 
@@ -51,21 +51,15 @@
         <div class="content-grid">
             <!-- Left Column -->
             <div class="left-column">
-                <!-- Friends List -->
-                <div class="card friends-card">
-                    <h2 class="card-title">FRIENDS</h2>
-                    <ul class="friends-list">
-                        <li class="friend-item">- Friend 1</li>
-                        <li class="friend-item">- Friend 2</li>
-                        <li class="friend-item">- Friend 3</li>
-                        <li class="friend-item">- Friend 4</li>
-                        <li class="friend-item">- Friend 5</li>
-                    </ul>
+                <!-- Account Management Card -->
+                <div class="card account-card">
+                    <h2 class="card-title">ACCOUNT</h2>
+                    <p class="account-info">Manage your account settings and preferences.</p>
                 </div>
 
                 <!-- Action Buttons -->
-                <button class="action-btn friend-invite-btn">FRIEND INVITE</button>
-                <a href="#" class="action-btn logout-btn-link" id="logoutBtn">LOG OUT</a>
+                <button class="action-btn logout-btn" id="logoutBtn">LOG OUT</button>
+                <button class="action-btn delete-btn" id="deleteAccountBtn">DELETE ACCOUNT</button>
             </div>
 
             <!-- Right Column -->
@@ -101,7 +95,85 @@
                 challenges & earn more points!</p>
         </div>
     </div>
+
     <script>
+        const API_BASE_URL = 'http://localhost:3000/api';
+
+        // Load user data on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadUserProfile();
+        });
+
+        // Load user profile data
+        function loadUserProfile() {
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            if (!user) {
+                // No user logged in, redirect to login
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Display user info
+            document.getElementById('usernameDisplay').textContent = user.username;
+            document.getElementById('pointsDisplay').textContent = user.points;
+        }
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+
+            if (confirm('Are you sure you want to log out?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Delete account functionality
+        document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            if (!user || !user.user_id) {
+                alert('No user logged in');
+                return;
+            }
+
+            // Double confirmation for account deletion
+            if (!confirm('WARNING: Are you sure you want to delete your account?\n\nThis will permanently delete:\n- Your account\n- All your challenges\n- All your progress\n\nThis action CANNOT be undone!')) {
+                return;
+            }
+
+            // Second confirmation
+            if (!confirm('Are you ABSOLUTELY sure? This is your last chance to cancel!')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/${user.user_id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.status === 204) {
+                    alert('Account deleted successfully. You will be redirected to the login page.');
+                    // Clear localStorage and redirect to login
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = 'index.html';
+                } else if (response.status === 404) {
+                    alert('User not found.');
+                } else {
+                    alert('Failed to delete account. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error deleting account:', error);
+                alert('Network error. Please check your connection and try again.');
+            }
+        });
+
         // Menu toggle functionality
         let menuOpen = false;
 

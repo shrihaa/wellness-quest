@@ -196,3 +196,28 @@ module.exports.checkIfUserIdExists = (req, res, next) => {
     userModel.getUsersById(data, callback);
     //call function in the model to execute the sql queries
 }
+// Delete user by ID
+module.exports.deleteUserById = (req, res, next) => {
+    if (req.params.id == undefined) {
+        return res.status(400).json({ message: "Missing required fields" });
+    }
+
+    const data = {
+        user_id: req.params.id
+    };
+
+    const callback = (error, results, fields) => {
+        if (error) {
+            console.error("Error:", error);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+
+        if (results.affectedRows == 0) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        return res.status(204).send();
+    }
+
+    userModel.deleteUserById(data, callback);
+}

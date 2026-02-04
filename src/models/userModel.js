@@ -1,6 +1,6 @@
 const pool = require("../services/db");
 
-// Get user by username (for login) - FIXED
+// Get user by username (for login) - returns user with password
 module.exports.getUserByUsername = (username, callback) => {
     const SQLSTATEMENT = `
         SELECT user_id, username, password, points 
@@ -15,11 +15,11 @@ module.exports.getUserByUsername = (username, callback) => {
             return callback(err, null);
         }
         // Return first user or null if not found
-        callback(null, results[0] || null);
+        callback(null, results.length > 0 ? results[0] : null);
     });
 };
 
-// Create user with password (for signup) - NEW
+// Create user with password (for signup)
 module.exports.createUser = (data, callback) => {
     const SQLSTATEMENT = `
         INSERT INTO User (username, password, points)
@@ -37,7 +37,7 @@ module.exports.createUser = (data, callback) => {
     });
 };
 
-// Get all users
+// Get all users (don't return passwords)
 module.exports.getUsers = (callback) => {
     const SQLSTATEMENT = `
         SELECT user_id, username, points FROM User
@@ -46,7 +46,7 @@ module.exports.getUsers = (callback) => {
     pool.query(SQLSTATEMENT, [], callback);
 };
 
-// Get user by ID
+// Get user by ID (don't return password)
 module.exports.getUsersById = (data, callback) => {
     const SQLSTATEMENT = `
         SELECT user_id, username, points FROM User
@@ -78,5 +78,15 @@ module.exports.putUserById = (data, callback) => {
     `;
 
     const VALUES = [data.username, data.points, data.user_id];
+    pool.query(SQLSTATEMENT, VALUES, callback);
+};
+// Delete user by ID
+module.exports.deleteUserById = (data, callback) => {
+    const SQLSTATEMENT = `
+        DELETE FROM User 
+        WHERE user_id = ?
+    `;
+
+    const VALUES = [data.user_id];
     pool.query(SQLSTATEMENT, VALUES, callback);
 };

@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/userModel');
+const Challenge = require('../models/wellnessChallengeModel');
 
 const secretKey = process.env.JWT_SECRET_KEY;
 const tokenDuration = process.env.JWT_EXPIRES_IN;
@@ -79,23 +80,76 @@ const authController = {
                         });
                     }
 
-                    // Generate JWT token
-                    const token = jwt.sign(
-                        { user_id: newUserId, username: username },
-                        secretKey,
-                        { expiresIn: tokenDuration, algorithm: tokenAlgorithm }
-                    );
+                    // DEFAULT CHALLENGES TO CREATE FOR NEW USERS
+                    const defaultChallenges = [
+                        { description: "Touch grass IRL - Take a 15-minute walk outside", points: 10, user_id: newUserId },
+                        { description: "Stairs over elevator? Respect. - Take the stairs today", points: 20, user_id: newUserId },
+                        { description: "Sleep like a boss - Get 7+ hours of sleep", points: 10, user_id: newUserId },
+                        { description: "IRL > DMs - Talk to a friend face-to-face", points: 20, user_id: newUserId },
+                        { description: "Help a homie - Assist someone without being asked", points: 20, user_id: newUserId },
+                        { description: "Digital detox (mini edition) - No phone for 1 hour", points: 10, user_id: newUserId },
+                        { description: "Declutter your chaos - Clean your desk or room", points: 10, user_id: newUserId }
+                    ];
 
-                    res.status(201).json({
-                        success: true,
-                        message: 'Account created successfully!',
-                        token: token,
-                        user: {
-                            user_id: newUserId,
-                            username: username,
-                            points: 0
-                        },
-                        redirect: '/challenges.html'
+                    // Insert all default challenges
+                    let challengesCreated = 0;
+                    let hasError = false;
+                    const totalChallenges = defaultChallenges.length;
+
+                    // If no challenges to create, send response immediately
+                    if (totalChallenges === 0) {
+                        const token = jwt.sign(
+                            { user_id: newUserId, username: username },
+                            secretKey,
+                            { expiresIn: tokenDuration, algorithm: tokenAlgorithm }
+                        );
+
+                        return res.status(201).json({
+                            success: true,
+                            message: 'Account created successfully!',
+                            token: token,
+                            user: {
+                                user_id: newUserId,
+                                username: username,
+                                points: 0
+                            },
+                            redirect: '/challenges.html'
+                        });
+                    }
+
+                    // Create each default challenge
+                    defaultChallenges.forEach(challengeData => {
+                        Challenge.createChallenge(challengeData, (err, result) => {
+                            if (err && !hasError) {
+                                hasError = true;
+                                console.error('Error creating default challenge:', err);
+                                // Continue anyway - user is already created
+                            }
+
+                            challengesCreated++;
+
+                            // After all challenges are processed, send response
+                            if (challengesCreated === totalChallenges) {
+                                // Generate JWT token
+                                const token = jwt.sign(
+                                    { user_id: newUserId, username: username },
+                                    secretKey,
+                                    { expiresIn: tokenDuration, algorithm: tokenAlgorithm }
+                                );
+
+                                res.status(201).json({
+                                    success: true,
+                                    message: 'Account created successfully!',
+                                    token: token,
+                                    user: {
+                                        user_id: newUserId,
+                                        username: username,
+                                        points: 0
+                                    },
+                                    redirect: '/challenges.html'
+                                });
+                            }
+                        });
                     });
                 });
             });
