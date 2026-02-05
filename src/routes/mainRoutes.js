@@ -12,4 +12,4 @@ router.use("/users", usersRoutes);
 router.use("/auth", authRoutes);
 
 
-module.exports = router;
+module.exports = router;

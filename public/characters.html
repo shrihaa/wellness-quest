@@ -73,7 +73,7 @@
             <div class="level-carousel">
                 <button class="carousel-btn prev-btn" onclick="previousLevel()">‹</button>
                 <div class="level-preview">
-                    <img id="modal-character-img" src="" alt="Character">
+                    <img id="modal-character-img" src="" alt="Character" onerror="handleImageError(this)">
                     <p id="modal-level-text" class="level-text">Level 1</p>
                 </div>
                 <button class="carousel-btn next-btn" onclick="nextLevel()">›</button>
@@ -85,6 +85,7 @@
             </div>
         </div>
     </div>
+    <script src="js/fetchUserPoints.js"></script>
     <script>
         // All characters data
         const allCharactersData = {
@@ -100,17 +101,50 @@
         // User points
         let userPoints = 0;
 
-        // Load game state from localStorage
-        function loadGameState() {
-            // Load points
-            const savedPoints = localStorage.getItem('userPoints');
-            if (savedPoints) {
-                userPoints = parseInt(savedPoints);
-            } else {
-                userPoints = 1000000; // Starting points for testing
-                savePoints();
+        // Handle image loading errors with a fallback
+        function handleImageError(img) {
+            console.error('Failed to load image:', img.src);
+            img.style.display = 'none';
+            const placeholder = img.parentElement;
+            if (!placeholder.querySelector('.img-error')) {
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'img-error';
+                errorMsg.textContent = '?';
+                errorMsg.style.cssText = 'font-size: 48px; color: #666; text-align: center; padding: 40px;';
+                placeholder.appendChild(errorMsg);
             }
-            updatePointsDisplay();
+        }
+
+        // Get correct image path
+        function getImagePath(charId, level) {
+            if (level === 1) {
+                return `./imgs/${charId}.png`;
+            } else {
+                return `./imgs/${charId}(${level}).png`;
+            }
+        }
+
+        // Load game state from localStorage and backend
+        async function loadGameState() {
+            // Fetch points from backend
+            const backendPoints = await fetchUserPoints();
+            if (backendPoints !== null) {
+                userPoints = backendPoints;
+            } else {
+                // Fallback to user in localStorage
+                const user = JSON.parse(localStorage.getItem('user'));
+                if (user && user.points !== undefined) {
+                    userPoints = user.points;
+                } else {
+                    userPoints = 0;
+                }
+            }
+
+            // Update points display
+            const userPointsElement = document.getElementById('user-points');
+            if (userPointsElement) {
+                userPointsElement.textContent = userPoints;
+            }
 
             // Load character states
             const savedCharacters = localStorage.getItem('charactersData');
@@ -134,8 +168,13 @@
             localStorage.setItem('userPoints', userPoints.toString());
         }
 
-        function updatePointsDisplay() {
-            document.getElementById('user-points').textContent = userPoints;
+        async function updatePointsDisplay() {
+            // Fetch fresh points from backend
+            const backendPoints = await fetchUserPoints();
+            if (backendPoints !== null) {
+                userPoints = backendPoints;
+                document.getElementById('user-points').textContent = userPoints;
+            }
         }
 
         // Render all characters
@@ -175,11 +214,11 @@
             const card = document.createElement('div');
             card.className = 'character-card owned';
 
-            const imagePath = char.level === 1 ? `./imgs/${charId}.png` : `./imgs/${charId}(${char.level}).png`;
+            const imagePath = getImagePath(charId, char.level);
 
             card.innerHTML = `
                 <div class="character-image-placeholder" onclick="openCharacterModal('${charId}')" style="cursor: pointer;">
-                    <img src="${imagePath}" alt="${char.name}" id="${charId}-img" class="character-img">
+                    <img src="${imagePath}" alt="${char.name}" id="${charId}-img" class="character-img" onerror="handleImageError(this)">
                 </div>
                 <div class="character-info">
                     <h3 class="character-name">${char.name}</h3>
@@ -206,71 +245,64 @@
         // Create character card (for All Characters section)
         function createCharacterCard(charId, char) {
             const card = document.createElement('div');
+            card.className = 'character-card';
 
-            if (char.owned) {
-                card.className = 'character-card unlocked';
-                const imagePath = char.level === 1 ? `./imgs/${charId}.png` : `./imgs/${charId}(${char.level}).png`;
+            const imagePath = getImagePath(charId, char.level);
 
-                card.innerHTML = `
-                    <div class="character-image-placeholder" onclick="openCharacterModal('${charId}')" style="cursor: pointer;">
-                        <img src="${imagePath}" alt="${char.name}" class="character-img">
-                    </div>
-                    <div class="character-info">
-                        <h3 class="character-name">${char.name}</h3>
-                        <div class="unlock-section">
-                            <p class="unlocked-text">✓ UNLOCKED</p>
-                        </div>
-                    </div>
-                `;
-            } else {
-                card.className = 'character-card locked';
+            // Calculate opacity based on ownership
+            const imageOpacity = char.owned ? 1 : 0.3;
+            const overlayDisplay = char.owned ? 'none' : 'flex';
 
-                card.innerHTML = `
-                    <div class="character-image-placeholder locked-image" onclick="openCharacterModal('${charId}')" style="cursor: pointer;">
-                        <div class="lock-overlay">🔒</div>
-                        <img src="./imgs/${charId}.png" alt="${char.name}" class="character-img" style="filter: brightness(0.4);">
+            card.innerHTML = `
+                <div class="character-image-placeholder" onclick="openCharacterModal('${charId}')" style="cursor: pointer; position: relative;">
+                    <img src="${imagePath}" alt="${char.name}" class="character-img" 
+                         style="opacity: ${imageOpacity};" onerror="handleImageError(this)">
+                    <div class="locked-overlay" style="display: ${overlayDisplay};">
+                        <span class="lock-icon">🔒</span>
                     </div>
-                    <div class="character-info">
-                        <h3 class="character-name">${char.name}</h3>
-                        <div class="unlock-section">
-                            <button class="unlock-btn" onclick="unlockCharacter('${charId}')">
-                                UNLOCK (${char.cost} pts)
-                            </button>
-                        </div>
+                </div>
+                <div class="character-info">
+                    <h3 class="character-name">${char.name}</h3>
+                    <div class="unlock-section">
+                        ${char.owned
+                    ? `<p class="owned-badge">✓ OWNED</p>
+                               <p class="level-text">Level ${char.level}</p>`
+                    : `<p class="cost-text">Cost: ${char.cost} pts</p>
+                               <button class="unlock-btn" onclick="unlockCharacter('${charId}')">UNLOCK</button>`
+                }
                     </div>
-                `;
-            }
+                </div>
+            `;
 
             return card;
         }
 
         // Upgrade character function
-        function upgradeCharacter(charId) {
+        async function upgradeCharacter(charId) {
             const char = allCharactersData[charId];
-            const upgradeCost = 50;
 
-            // Check if already at max level
+            // Check if max level
             if (char.level >= char.maxLevel) {
-                alert('Character is already at maximum level!');
+                alert('This character is already at max level!');
                 return;
             }
 
             // Check if user has enough points
-            if (userPoints < upgradeCost) {
-                alert(`Not enough points! You need ${upgradeCost} points but only have ${userPoints}.`);
+            if (userPoints < 50) {
+                alert(`Not enough points! You need 50 points but only have ${userPoints}.`);
                 return;
             }
 
             // Confirm upgrade
             const confirmUpgrade = confirm(
-                `Upgrade ${char.name} to level ${char.level + 1}?\n\nCost: ${upgradeCost} points\nYour points: ${userPoints}`
+                `Upgrade ${char.name} to Level ${char.level + 1}?\n\nCost: 50 points\nYour points: ${userPoints}\n\nAfter upgrade: ${userPoints - 50} points`
             );
 
             if (confirmUpgrade) {
                 // Deduct points
-                userPoints -= upgradeCost;
+                userPoints -= 50;
 
-                // Upgrade character
+                // Level up character
                 char.level++;
 
                 // Save and update display
@@ -279,11 +311,14 @@
                 renderCharacters();
 
                 alert(`${char.name} upgraded to level ${char.level}!`);
+
+                // Refresh points from backend
+                await updatePointsDisplay();
             }
         }
 
         // Unlock character function
-        function unlockCharacter(charId) {
+        async function unlockCharacter(charId) {
             const char = allCharactersData[charId];
 
             // Check if already owned
@@ -316,6 +351,9 @@
                 renderCharacters();
 
                 alert(`${char.name} unlocked successfully!`);
+
+                // Refresh points from backend
+                await updatePointsDisplay();
             }
         }
 
@@ -427,9 +465,7 @@
         function updateModalDisplay() {
             if (!currentModalChar) return;
 
-            const imagePath = currentModalLevel === 1
-                ? `./imgs/${currentModalChar}.png`
-                : `./imgs/${currentModalChar}(${currentModalLevel}).png`;
+            const imagePath = getImagePath(currentModalChar, currentModalLevel);
 
             document.getElementById('modal-character-img').src = imagePath;
             document.getElementById('modal-level-text').textContent = `Level ${currentModalLevel}`;
@@ -465,8 +501,8 @@
         }
 
         // Initialize on page load
-        window.addEventListener('DOMContentLoaded', function () {
-            loadGameState();
+        window.addEventListener('DOMContentLoaded', async function () {
+            await loadGameState();
             renderCharacters();
 
             console.log('🎮 Testing Commands:');

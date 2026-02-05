@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "init_tables": "node back-end/src/configs/createSchema.js && node back-end/src/configs/initTables.js",
+    "init_tables": "node src/configs/createSchema.js && node src/configs/initTables.js",
     "start": "node index.js",
     "dev": "nodemon index.js"
   },
