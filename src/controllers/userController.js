@@ -81,7 +81,7 @@ module.exports.getUserById = (req, res, next) => {
     if (req.params.id == undefined && res.locals.user_id == undefined) {
         return res.status(400).json({ message: "Missing required fields" });
     }
-    
+
 
     //reusing the getUserById for retrieving user details for create user scenario as well
     const data = {
@@ -176,7 +176,7 @@ module.exports.checkIfUserIdExists = (req, res, next) => {
     if (req.params.id == undefined || req.body.user_id == undefined || req.body.details == undefined) {
         return res.status(400).json({ message: "Missing required fields" });
     }
-    
+
     const data = {
         user_id: req.body.user_id,
     };
@@ -221,3 +221,40 @@ module.exports.deleteUserById = (req, res, next) => {
 
     userModel.deleteUserById(data, callback);
 }
+
+// Get top 5 users for leaderboard
+module.exports.getTopUsers = (req, res, next) => {
+    const callback = (error, results, fields) => {
+        if (error) {
+            console.error("Error:", error);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+        return res.status(200).json(results);
+    }
+
+    userModel.getTopUsers(callback);
+};
+
+// Get user rank
+module.exports.getUserRank = (req, res, next) => {
+    if (req.params.id == undefined) {
+        return res.status(400).json({ message: "Missing required fields" });
+    }
+
+    const data = {
+        user_id: req.params.id
+    };
+
+    const callback = (error, results, fields) => {
+        if (error) {
+            console.error("Error:", error);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+        if (results.length == 0) {
+            return res.status(404).json({ message: "User not found" });
+        }
+        return res.status(200).json({ rank: results[0].user_rank });
+    }
+
+    userModel.getUserRank(data, callback);
+};

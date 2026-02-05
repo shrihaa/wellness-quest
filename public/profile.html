@@ -20,7 +20,7 @@
         <nav class="menu-dropdown" id="menuDropdown">
             <a href="characters.html" class="menu-item">DASHBOARD</a>
             <a href="challenges.html" class="menu-item">CHALLENGES</a>
-            <a href="profile.html" class="menu-item active">PROFILE</a>
+            <a href="profile.html" class="menu-item">PROFILE</a>
         </nav>
     </div>
 
@@ -32,61 +32,35 @@
     </div>
 
     <div class="profile-container">
-        <!-- Header Section -->
-        <div class="profile-header">
+        <!-- Main Profile Card -->
+        <div class="profile-card">
             <div class="user-icon">
-                <svg viewBox="0 0 100 100" width="80" height="80">
+                <svg viewBox="0 0 100 100" width="100" height="100">
                     <circle cx="50" cy="50" r="48" fill="#0a0a0a" stroke="#ffd700" stroke-width="4" />
                     <circle cx="50" cy="40" r="15" fill="#ffd700" />
                     <path d="M 25 75 Q 50 60 75 75" fill="#ffd700" />
                 </svg>
             </div>
-            <div class="user-info">
-                <h1 class="username" id="usernameDisplay">USERNAME</h1>
-                <p class="total-points">Total Points: <span class="points-value" id="pointsDisplay">0</span></p>
+            <h1 class="username" id="usernameDisplay">Loading...</h1>
+            <div class="points-display">
+                <span class="points-label">Total Points:</span>
+                <span class="points-value" id="pointsDisplay">0</span>
             </div>
         </div>
 
-        <!-- Main Content Grid -->
-        <div class="content-grid">
-            <!-- Left Column -->
-            <div class="left-column">
-                <!-- Account Management Card -->
-                <div class="card account-card">
-                    <h2 class="card-title">ACCOUNT</h2>
-                    <p class="account-info">Manage your account settings and preferences.</p>
-                </div>
-
-                <!-- Action Buttons -->
-                <button class="action-btn logout-btn" id="logoutBtn">LOG OUT</button>
-                <button class="action-btn delete-btn" id="deleteAccountBtn">DELETE ACCOUNT</button>
+        <!-- Longest Streak Card -->
+        <div class="card streak-card">
+            <h2 class="card-title">LONGEST STREAK</h2>
+            <div class="streak-display">
+                <div class="fire-icon">🔥</div>
+                <p class="streak-days" id="longestStreakDisplay">0 days!</p>
             </div>
+        </div>
 
-            <!-- Right Column -->
-            <div class="right-column">
-                <!-- Longest Streak -->
-                <div class="card streak-card">
-                    <h2 class="card-title">LONGEST STREAK</h2>
-                    <div class="streak-display">
-                        <div class="fire-icon">🔥</div>
-                        <p class="streak-days" id="longestStreakDisplay">000 days!</p>
-                    </div>
-                </div>
-
-                <!-- Highest Badge -->
-                <div class="card badge-card">
-                    <h2 class="card-title">HIGHEST BADGE ACHIEVED!</h2>
-                    <div class="badge-display">
-                        <div class="badge-icon">
-                            <svg viewBox="0 0 100 100" width="80" height="80">
-                                <polygon points="50,10 61,40 93,40 67,59 78,89 50,70 22,89 33,59 7,40 39,40"
-                                    fill="#ffd700" stroke="#00d4ff" stroke-width="3" />
-                            </svg>
-                        </div>
-                        <p class="badge-name">NAME OF BADGE</p>
-                    </div>
-                </div>
-            </div>
+        <!-- Action Buttons -->
+        <div class="actions-section">
+            <button class="action-btn logout-btn" id="logoutBtn">LOG OUT</button>
+            <button class="action-btn delete-btn" id="deleteAccountBtn">DELETE ACCOUNT</button>
         </div>
 
         <!-- Bottom CTA -->
@@ -96,8 +70,6 @@
         </div>
     </div>
 
-    <script src="js/fetchUserPoints.js"></script>
-    <script src="js/fetchUserStreak.js"></script>
     <script>
         const API_BASE_URL = 'http://localhost:3000/api';
 
@@ -120,10 +92,47 @@
             document.getElementById('usernameDisplay').textContent = user.username;
 
             // Fetch and display points from backend
-            await updatePointsDisplay();
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/${user.user_id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const userData = await response.json();
+                    document.getElementById('pointsDisplay').textContent = userData.points || 0;
+                } else {
+                    console.error('Failed to fetch user points');
+                    document.getElementById('pointsDisplay').textContent = '0';
+                }
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+                document.getElementById('pointsDisplay').textContent = '0';
+            }
 
             // Fetch and display streak data
-            await updateStreakDisplay();
+            try {
+                const streakResponse = await fetch(`${API_BASE_URL}/users/${user.user_id}/streak`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (streakResponse.ok) {
+                    const streakData = await streakResponse.json();
+                    const longestStreak = streakData.longest_streak || 0;
+                    document.getElementById('longestStreakDisplay').textContent = `${longestStreak} days!`;
+                } else {
+                    console.error('Failed to fetch streak data');
+                    document.getElementById('longestStreakDisplay').textContent = '0 days!';
+                }
+            } catch (error) {
+                console.error('Error fetching streak data:', error);
+                document.getElementById('longestStreakDisplay').textContent = '0 days!';
+            }
         }
 
         // Logout functionality
@@ -185,18 +194,15 @@
         let menuOpen = false;
 
         function toggleMenu(event) {
-            event.stopPropagation(); // Prevent immediate closing
+            event.stopPropagation();
             const menu = document.getElementById('menuDropdown');
             const hamburger = document.querySelector('.hamburger');
 
-            // Create or get overlay
             let overlay = document.querySelector('.menu-overlay');
             if (!overlay) {
                 overlay = document.createElement('div');
                 overlay.className = 'menu-overlay';
                 document.body.appendChild(overlay);
-
-                // Close menu when clicking overlay
                 overlay.addEventListener('click', closeMenu);
             }
 
@@ -215,19 +221,12 @@
             const hamburger = document.querySelector('.hamburger');
             const overlay = document.querySelector('.menu-overlay');
 
-            if (menu) {
-                menu.classList.remove('show');
-            }
-            if (hamburger) {
-                hamburger.classList.remove('active');
-            }
-            if (overlay) {
-                overlay.classList.remove('show');
-            }
+            if (menu) menu.classList.remove('show');
+            if (hamburger) hamburger.classList.remove('active');
+            if (overlay) overlay.classList.remove('show');
             menuOpen = false;
         }
 
-        // Close menu when clicking outside
         document.addEventListener('click', function (event) {
             const menu = document.getElementById('menuDropdown');
             const hamburger = document.querySelector('.hamburger');
@@ -237,7 +236,6 @@
             }
         });
 
-        // Close menu when pressing Escape key
         document.addEventListener('keydown', function (event) {
             if (menuOpen && event.key === 'Escape') {
                 closeMenu();

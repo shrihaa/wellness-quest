@@ -8,10 +8,9 @@ body {
     font-family: 'Press Start 2P', cursive;
     background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
     min-height: 100vh;
-    padding: 20px;
     color: #fff;
     position: relative;
-    overflow-x: hidden;
+    padding: 20px;
 }
 
 /* Animated background elements */
@@ -107,6 +106,18 @@ body {
     box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
 }
 
+.hamburger.active .bar:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+
+.hamburger.active .bar:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburger.active .bar:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -6px);
+}
+
 .bar {
     width: 25px;
     height: 3px;
@@ -117,6 +128,22 @@ body {
 
 .hamburger:hover .bar {
     background: #00d4ff;
+}
+
+.menu-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 900;
+    backdrop-filter: blur(2px);
+}
+
+.menu-overlay.show {
+    display: block;
 }
 
 .menu-dropdown {
@@ -161,195 +188,48 @@ body {
     padding-left: 25px;
 }
 
-/* Profile Container */
-.profile-container {
-    max-width: 1200px;
-    margin: 80px auto 20px;
-    position: relative;
-    z-index: 1;
+.menu-item.active {
+    background: rgba(255, 215, 0, 0.15);
+    color: #00d4ff;
 }
 
-/* Profile Header */
-.profile-header {
+/* Profile Container */
+.profile-container {
+    max-width: 800px;
+    margin: 80px auto 40px;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 30px;
+}
+
+/* Profile Card */
+.profile-card {
     background: rgba(26, 26, 46, 0.9);
     border: 4px solid #ffd700;
     border-radius: 15px;
-    padding: 30px;
-    margin-bottom: 30px;
+    padding: 40px;
+    text-align: center;
     box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .user-icon {
-    flex-shrink: 0;
-}
-
-.user-info {
-    flex: 1;
-}
-
-.username {
-    font-size: 24px;
-    color: #ffd700;
-    text-shadow: 2px 2px 0 #00d4ff;
-    margin-bottom: 15px;
-}
-
-.total-points {
-    font-size: 12px;
-    color: #00d4ff;
-}
-
-.points-value {
-    color: #ffd700;
-    font-size: 14px;
-}
-
-/* Content Grid */
-.content-grid {
-    display: grid;
-    grid-template-columns: 300px 1fr;
-    gap: 30px;
-    margin-bottom: 30px;
-}
-
-/* Cards */
-.card {
-    background: rgba(26, 26, 46, 0.9);
-    border: 3px solid #00d4ff;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
-}
-
-.card-title {
-    font-size: 12px;
-    color: #00d4ff;
-    margin-bottom: 20px;
-    text-align: center;
-    padding-bottom: 15px;
-    border-bottom: 2px solid #1a1a2e;
-}
-
-/* Left Column */
-.left-column {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.account-card {
-    flex: 1;
-}
-
-.account-info {
-    font-size: 9px;
-    color: #888;
-    line-height: 1.8;
-    text-align: center;
-}
-
-/* Action Buttons */
-.action-btn {
-    font-family: 'Press Start 2P', cursive;
-    font-size: 11px;
-    padding: 15px;
-    border: 3px solid #ffd700;
-    border-radius: 8px;
-    background: rgba(26, 26, 46, 0.9);
-    color: #ffd700;
-    cursor: pointer;
-    transition: all 0.3s;
-    text-transform: uppercase;
-    text-align: center;
-}
-
-.action-btn:hover {
-    background: #ffd700;
-    color: #0a0a0a;
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
-    transform: translateY(-2px);
-}
-
-.action-btn:active {
-    transform: translateY(0);
-}
-
-/* Logout Button */
-.logout-btn {
-    border: 3px solid #00d4ff;
-    color: #00d4ff;
-}
-
-.logout-btn:hover {
-    background: #00d4ff;
-    color: #0a0a0a;
-    box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
-}
-
-/* Delete Button */
-.delete-btn {
-    border: 3px solid #ff4444;
-    color: #ff4444;
-}
-
-.delete-btn:hover {
-    background: #ff4444;
-    color: #0a0a0a;
-    box-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
-}
-
-/* Right Column */
-.right-column {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-}
-
-/* Streak Card */
-.streak-display {
-    text-align: center;
-    padding: 20px 0;
-}
-
-.fire-icon {
-    font-size: 50px;
-    margin-bottom: 15px;
-    animation: flicker 1.5s infinite;
-}
-
-@keyframes flicker {
-
-    0%,
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-
-    50% {
-        opacity: 0.8;
-        transform: scale(1.1);
-    }
-}
-
-.streak-days {
-    font-size: 18px;
-    color: #ffd700;
-    text-shadow: 2px 2px 0 #00d4ff;
-}
-
-/* Badge Card */
-.badge-display {
-    text-align: center;
-    padding: 20px 0;
-}
-
-.badge-icon {
-    margin-bottom: 20px;
-    display: flex;
-    justify-content: center;
+    margin: 0 auto 20px;
     animation: pulse 2s infinite;
 }
 
@@ -365,20 +245,151 @@ body {
     }
 }
 
-.badge-name {
+.username {
+    font-size: 28px;
+    color: #ffd700;
+    text-shadow: 3px 3px 0 #00d4ff;
+    margin-bottom: 20px;
+    word-break: break-word;
+}
+
+.points-display {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.points-label {
     font-size: 14px;
+    color: #00d4ff;
+}
+
+.points-value {
+    font-size: 32px;
+    color: #ffd700;
+    text-shadow: 2px 2px 0 #00d4ff;
+    animation: glow 2s infinite;
+}
+
+@keyframes glow {
+
+    0%,
+    100% {
+        text-shadow: 2px 2px 0 #00d4ff, 0 0 10px rgba(255, 215, 0, 0.5);
+    }
+
+    50% {
+        text-shadow: 2px 2px 0 #00d4ff, 0 0 20px rgba(255, 215, 0, 0.8);
+    }
+}
+
+/* Streak Card */
+.card {
+    background: rgba(26, 26, 46, 0.9);
+    border: 4px solid #00d4ff;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+    animation: fadeIn 0.5s ease-in 0.2s backwards;
+}
+
+.card-title {
+    font-size: 18px;
+    color: #00d4ff;
+    text-shadow: 2px 2px 0 #ffd700;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.streak-display {
+    text-align: center;
+}
+
+.fire-icon {
+    font-size: 60px;
+    margin-bottom: 15px;
+    animation: flicker 1.5s infinite;
+}
+
+@keyframes flicker {
+
+    0%,
+    100% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+        filter: brightness(1.3);
+    }
+}
+
+.streak-days {
+    font-size: 24px;
     color: #ffd700;
     text-shadow: 2px 2px 0 #00d4ff;
 }
 
+/* Actions Section */
+.actions-section {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    animation: fadeIn 0.5s ease-in 0.4s backwards;
+}
+
+.action-btn {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 14px;
+    padding: 18px 30px;
+    border: 3px solid;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+}
+
+.logout-btn {
+    background: #00d4ff;
+    color: #0a0a0a;
+    border-color: #00d4ff;
+    box-shadow: 0 5px 0 #0099cc;
+}
+
+.logout-btn:hover {
+    background: #00ffff;
+    box-shadow: 0 5px 0 #0099cc, 0 0 20px rgba(0, 212, 255, 0.5);
+    transform: translateY(-2px);
+}
+
+.logout-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 0 #0099cc;
+}
+
+.delete-btn {
+    background: transparent;
+    color: #ff4444;
+    border-color: #ff4444;
+}
+
+.delete-btn:hover {
+    background: #ff4444;
+    color: #0a0a0a;
+    box-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
+}
+
 /* CTA Section */
 .cta-section {
-    background: rgba(26, 26, 46, 0.9);
+    background: rgba(255, 215, 0, 0.1);
     border: 3px solid #ffd700;
-    border-radius: 12px;
-    padding: 25px;
+    border-radius: 10px;
+    padding: 20px;
     text-align: center;
-    box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+    animation: fadeIn 0.5s ease-in 0.6s backwards;
 }
 
 .cta-text {
@@ -390,37 +401,44 @@ body {
 .cta-link {
     color: #00d4ff;
     text-decoration: none;
-    border-bottom: 2px solid #00d4ff;
     transition: all 0.3s;
 }
 
 .cta-link:hover {
     color: #ffd700;
-    border-bottom-color: #ffd700;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
 }
 
 /* Responsive Design */
 @media (max-width: 768px) {
-    .content-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .profile-header {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .username {
-        font-size: 18px;
-    }
-
     .hamburger-menu {
         top: 20px;
         right: 20px;
     }
 
     .profile-container {
-        margin-top: 100px;
+        margin-top: 60px;
+    }
+
+    .username {
+        font-size: 20px;
+    }
+
+    .points-value {
+        font-size: 24px;
+    }
+
+    .card-title {
+        font-size: 14px;
+    }
+
+    .streak-days {
+        font-size: 18px;
+    }
+
+    .action-btn {
+        font-size: 12px;
+        padding: 15px 25px;
     }
 }
 
@@ -429,15 +447,49 @@ body {
         padding: 10px;
     }
 
+    .profile-container {
+        padding: 10px;
+        gap: 20px;
+    }
+
+    .profile-card {
+        padding: 25px;
+    }
+
+    .username {
+        font-size: 16px;
+    }
+
+    .points-label {
+        font-size: 11px;
+    }
+
+    .points-value {
+        font-size: 20px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
     .card-title {
-        font-size: 10px;
+        font-size: 12px;
+    }
+
+    .fire-icon {
+        font-size: 40px;
     }
 
     .streak-days {
-        font-size: 14px;
+        font-size: 16px;
     }
 
-    .badge-name {
-        font-size: 11px;
+    .action-btn {
+        font-size: 10px;
+        padding: 12px 20px;
+    }
+
+    .cta-text {
+        font-size: 9px;
     }
 }

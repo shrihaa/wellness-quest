@@ -54,7 +54,7 @@ module.exports.getChallengeById = (req, res, next) => {
             else {
                 return res.status(200).json(results[0]);
             }
-            
+
         }
     }
 
@@ -88,7 +88,7 @@ module.exports.checkChallengeExists = (req, res, next) => {
     const data = {
         challenge_id: req.params.id
     };
-    
+
     const callback = (error, results, fields) => {
         if (error) {
             console.error("Error checkChallengeExists:", error);
@@ -102,7 +102,7 @@ module.exports.checkChallengeExists = (req, res, next) => {
             //calls next function listed in the routes
         }
     }
-    
+
     wellnessChallengeModel.getChallengeById(data, callback);
     //call function in the model to execute the sql queries
 }
@@ -114,16 +114,16 @@ module.exports.deleteChallengeById = (req, res, next) => {
     }
     //if there are missing data, return 400 Bad Request
     const data = {
-        id: req.params.id
+        challenge_id: req.params.id  // FIXED: Changed from 'id' to 'challenge_id' to match model expectations
     };
     const callback = (error, results, fields) => {
         if (error) {
-            console.error("Error:", error);
+            console.error("Error deleteChallengeById:", error);
             return res.status(500).json({ message: "Internal Server Error" });
         }
         //if no rows were deleted, the challenge is not found
         if (results.affectedRows == 0) {
-            return res.status(404).json({ message: "Challenge not found." });
+            return res.status(404).json({ message: "Challenge not found or already deleted" });
         }
         else {
             return res.status(204).json();
@@ -141,9 +141,9 @@ module.exports.checkIfUserIsOwner = (req, res, next) => {
     }
     //if there are missing data, return 400 Bad Request
     const data = {
-        challenge_id: req.params.id 
+        challenge_id: req.params.id
     };
-    
+
     const callback = (error, results, fields) => {
         if (error) {
             console.error("Error checkChallengeOwnership:", error);
@@ -160,7 +160,7 @@ module.exports.checkIfUserIsOwner = (req, res, next) => {
             //calls next function listed in the routes
         }
     }
-    
+
     wellnessChallengeModel.getChallengeById(data, callback);
     //call function in the model to execute the sql queries
 }
@@ -176,7 +176,7 @@ module.exports.updateChallengeById = (req, res, next) => {
         description: req.body.description,
         points: req.body.points
     };
-    
+
     const callback = (error, results, fields) => {
         if (error) {
             console.error("Error updateChallenge:", error);
@@ -190,7 +190,7 @@ module.exports.updateChallengeById = (req, res, next) => {
             //calls next function listed in the routes
         }
     }
-    
+
     wellnessChallengeModel.putChallengeById(data, callback);
     //call function in the model to execute the sql queries
 }
@@ -211,7 +211,7 @@ module.exports.updatePoints = (req, res, next) => {
             console.error("Error:", error);
             return res.status(500).json({ message: "Internal Server Error" });
         }
-        else if (results.affectedRows == 0){
+        else if (results.affectedRows == 0) {
             return res.status(404).json({ message: "User or Challenge not found" })
         }
         else {
@@ -223,4 +223,3 @@ module.exports.updatePoints = (req, res, next) => {
     wellnessChallengeModel.updatePoints(data, callback);
     //call function in the model to execute the sql queries
 }
-

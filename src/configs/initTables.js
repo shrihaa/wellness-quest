@@ -78,9 +78,9 @@ const initDatabase = async () => {
 
     // Insert all characters
     `INSERT INTO \`Character\` (character_name, points_needed, image_name) VALUES
-        ('SORCERER', 0, 'sorcerer'),
-        ('KNIGHT', 0, 'knight'),
-        ('ZOOMER', 0, 'zoomer'),
+        ('SORCERER', 50, 'sorcerer'),
+        ('KNIGHT', 200, 'knight'),
+        ('ZOOMER', 400, 'zoomer'),
         ('MAGE', 500, 'mage'),
         ('WIZARD', 750, 'wizard'),
         ('BARD', 1000, 'bard'),

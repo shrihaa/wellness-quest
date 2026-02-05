@@ -12,5 +12,5 @@ const PORT = 3000;
 // START SERVER APP
 //////////////////////////////////////////////////////
 app.listen(PORT, () => {
-    console.log(`My CA1 App listening to port ${PORT}`);
+    console.log(`My CA2 App listening to port ${PORT}`);
 });

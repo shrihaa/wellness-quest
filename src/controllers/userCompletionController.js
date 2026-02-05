@@ -1,11 +1,66 @@
 const userCompletionModel = require('../models/userCompletionModel');
-const userModel = require('../models/userModel');
-const challengeModel = require('../models/wellnessChallengeModel');
-const streakController = require('./userStreakController');
 
-//function to create a completion in the usercompletion table
+/**
+ * Get all completions for a specific user
+ * Used to determine which challenges they've completed
+ */
+module.exports.getUserCompletions = (req, res) => {
+    const userId = req.params.userId;
+
+    if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+    }
+
+    const data = {
+        user_id: userId
+    };
+
+    const callback = (error, results, fields) => {
+        if (error) {
+            console.error("Error fetching user completions:", error);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+
+        // Return array of completions (even if empty)
+        return res.status(200).json(results);
+    };
+
+    userCompletionModel.getUserCompletions(data, callback);
+};
+
+/**
+ * Check if user has completed a specific challenge
+ */
+module.exports.checkUserCompletion = (req, res) => {
+    const userId = req.params.userId;
+    const challengeId = req.params.challengeId;
+
+    if (!userId || !challengeId) {
+        return res.status(400).json({ message: "User ID and Challenge ID are required" });
+    }
+
+    const data = {
+        user_id: userId,
+        challenge_id: challengeId
+    };
+
+    const callback = (error, results, fields) => {
+        if (error) {
+            console.error("Error checking completion:", error);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+
+        // Return whether the user has completed this challenge
+        return res.status(200).json({
+            completed: results.length > 0,
+            completion: results.length > 0 ? results[0] : null
+        });
+    };
+
+    userCompletionModel.checkCompletion(data, callback);
+};
+
 module.exports.createCompletion = (req, res, next) => {
-    //if there are missing data, return 400 Bad Request
     if (req.params.id == undefined || req.body.user_id == undefined || req.body.details == undefined) {
         return res.status(400).json({ message: "Missing required fields" });
     }
@@ -15,6 +70,7 @@ module.exports.createCompletion = (req, res, next) => {
         user_id: req.body.user_id,
         details: req.body.details
     };
+
     const callback = (error, results, fields) => {
         if (error) {
             console.error("Error", error);
@@ -23,28 +79,25 @@ module.exports.createCompletion = (req, res, next) => {
         else if (results.affectedRows == 0) {
             return res.status(404).json({ message: "User or Challenge not found" })
         }
-        //if no rows were added, return 404 Not Found
         else {
-            // saved the id of the newly added row to locals so that it can be used in the next function
             res.locals.complete_id = results.insertId;
             res.locals.challenge_id = req.params.id;
             res.locals.user_id = req.body.user_id;
-            // calls the next function listed in the routes
             next()
         }
     }
 
     userCompletionModel.createCompletion(data, callback);
-    //call function in the model to execute the sql queries
-}
+};
 
-// NEW FUNCTION: Add points to user after completion
 module.exports.addPointsToUser = (req, res, next) => {
+    const userModel = require('../models/userModel');
+    const challengeModel = require('../models/wellnessChallengeModel');
+
     const challengeData = {
         challenge_id: res.locals.challenge_id
     };
 
-    // First, get the challenge to find out how many points it's worth
     challengeModel.getChallengeById(challengeData, (error, challengeResults) => {
         if (error || !challengeResults || challengeResults.length === 0) {
             console.error("Error getting challenge:", error);
@@ -54,7 +107,6 @@ module.exports.addPointsToUser = (req, res, next) => {
         const challenge = challengeResults[0];
         const pointsToAdd = challenge.points;
 
-        // Get current user data
         const userData = {
             user_id: res.locals.user_id
         };
@@ -68,7 +120,6 @@ module.exports.addPointsToUser = (req, res, next) => {
             const user = userResults[0];
             const newPoints = user.points + pointsToAdd;
 
-            // Update user points
             const updateData = {
                 user_id: res.locals.user_id,
                 username: user.username,
@@ -89,18 +140,17 @@ module.exports.addPointsToUser = (req, res, next) => {
     });
 };
 
-//function to get completion details after creating
 module.exports.getCompletion = (req, res, next) => {
     const data = {
         complete_id: res.locals.complete_id
     };
+
     const callback = (error, results, fields) => {
         if (error) {
             console.error("Error", error);
             return res.status(500).json({ message: "Internal Server Error" });
         }
         else {
-            // Include points earned and streak info in the response
             const response = {
                 ...results[0],
                 points_earned: res.locals.pointsEarned,
@@ -109,17 +159,13 @@ module.exports.getCompletion = (req, res, next) => {
                 longest_streak: res.locals.longest_streak
             };
             return res.status(201).json(response);
-            //returns an object
         }
     }
 
     userCompletionModel.getCompletion(data, callback);
-    //call function in the model to execute the sql queries
-}
+};
 
-//function to get users by the challenge id
 module.exports.getUsersByChallengeId = (req, res, next) => {
-    //if there are missing data, return 400 Bad Request
     if (req.params.id == undefined) {
         return res.status(400).json({ message: "Missing required fields" });
     }
@@ -136,11 +182,8 @@ module.exports.getUsersByChallengeId = (req, res, next) => {
         if (results.length == 0) {
             return res.status(404).json({ message: "Challenge has no attempts" });
         }
-        //if no rows were returned, return 404 Not Found
         return res.status(200).json(results);
-        //returns an array of objects of the specified challenge id
     };
 
     userCompletionModel.getUsersByChallengeId(data, callback);
-    //call function in the model to execute the sql queries
 };

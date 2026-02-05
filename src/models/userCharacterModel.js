@@ -17,3 +17,10 @@ module.exports.checkOwnership = (data, callback) => {
     const query = 'SELECT * FROM UserCharacter WHERE user_id = ? AND character_id = ?';
     pool.query(query, [data.user_id, data.character_id], callback);
 };
+
+// Get current level of user's character
+module.exports.getCharacterLevel = (data, callback) => {
+    const query = 'SELECT character_level FROM UserCharacter WHERE user_id = ? AND character_id = ?';
+    pool.query(query, [data.user_id, data.character_id], callback);
+};
+

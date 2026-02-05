@@ -76,36 +76,45 @@
 
                 const data = await response.json();
 
-                console.log('Login response:', data);
-
-                // Check if login was successful
-                if (!response.ok) {
-                    alert(data.message || 'Login failed');
-                    return;
+                if (data.success) {
+                    alert(data.message); // "login successful"
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    window.location.href = data.redirect; // challenges.html
+                } else {
+                    alert(data.message);
                 }
 
-                if (!data.token) {
-                    alert('Server did not return a token');
-                    return;
-                }
+                // console.log('Login response:', data);
 
-                // ✅ FIX: Build user object from the flat response structure
-                const user = {
-                    user_id: data.user_id,
-                    username: data.username,
-                    points: data.points || 0
-                };
+                // // Check if login was successful
+                // if (!response.ok) {
+                //     alert(data.message || 'Login failed');
+                //     return;
+                // }
 
-                console.log('✓ Login successful! Saving data...');
+                // if (!data.token) {
+                //     alert('Server did not return a token');
+                //     return;
+                // }
 
-                // Save to localStorage
-                localStorage.setItem('token', data.token);
-                localStorage.setItem('user', JSON.stringify(user));
+                // // ✅ FIX: Build user object from the flat response structure
+                // const user = {
+                //     user_id: data.user_id,
+                //     username: data.username,
+                //     points: data.points || 0
+                // };
 
-                console.log('✓ Redirecting to characters.html');
+                // console.log('✓ Login successful! Saving data...');
 
-                // Redirect
-                window.location.href = 'characters.html';
+                // // Save to localStorage
+                // localStorage.setItem('token', data.token);
+                // localStorage.setItem('user', JSON.stringify(user));
+
+                // console.log('✓ Redirecting to characters.html');
+
+                // // Redirect
+                // window.location.href = 'characters.html';
 
             } catch (error) {
                 console.error('Login error:', error);

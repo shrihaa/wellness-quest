@@ -17,3 +17,7 @@ module.exports.createCharacter = (data, callback) => {
     const query = 'INSERT INTO `Character` (character_name, points_needed, image_name) VALUES (?, ?, ?)';
     pool.query(query, [data.character_name, data.points_needed, data.image_name], callback);
 };
+
+module.exports.initializeDefaultCharacters = (data, callback) => {
+    
+}

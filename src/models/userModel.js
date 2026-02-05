@@ -90,3 +90,29 @@ module.exports.deleteUserById = (data, callback) => {
     const VALUES = [data.user_id];
     pool.query(SQLSTATEMENT, VALUES, callback);
 };
+
+// Get top 5 users by points (for leaderboard)
+module.exports.getTopUsers = (callback) => {
+    const SQLSTATEMENT = `
+        SELECT user_id, username, points 
+        FROM User 
+        ORDER BY points DESC 
+        LIMIT 5
+    `;
+
+    pool.query(SQLSTATEMENT, [], callback);
+};
+
+// Get user rank by points
+module.exports.getUserRank = (data, callback) => {
+    const SQLSTATEMENT = `
+        SELECT COUNT(*) + 1 as user_rank
+        FROM User
+        WHERE points > (
+            SELECT points FROM User WHERE user_id = ?
+        )
+    `;
+
+    const VALUES = [data.user_id];
+    pool.query(SQLSTATEMENT, VALUES, callback);
+};

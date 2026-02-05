@@ -726,3 +726,36 @@ body {
         width: 100%;
     }
 }
+
+.challenge-points-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Delete button styling */
+.delete-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 5px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0.7;
+}
+
+.delete-btn:hover {
+    opacity: 1;
+    transform: scale(1.2);
+}
+
+.delete-btn:active {
+    transform: scale(0.9);
+}
+
+.challenge-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+}
