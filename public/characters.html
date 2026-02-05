@@ -10,7 +10,6 @@
 </head>
 
 <body>
-    <!-- Hamburger Menu -->
     <div class="hamburger-menu">
         <button class="hamburger" onclick="toggleMenu(event)">
             <span class="bar"></span>
@@ -21,62 +20,44 @@
             <a href="characters.html" class="menu-item active">DASHBOARD</a>
             <a href="challenges.html" class="menu-item">CHALLENGES</a>
             <a href="profile.html" class="menu-item">PROFILE</a>
+            <a href="#" class="menu-item" onclick="logout()">LOGOUT</a>
         </nav>
     </div>
 
-    <!-- Animated background shapes -->
-    <div class="bg-shapes">
-        <div class="shape"></div>
-        <div class="shape"></div>
-        <div class="shape"></div>
-    </div>
-
     <div class="container">
-        <!-- Page Title with Points Display -->
         <div style="text-align: center; margin-bottom: 30px;">
             <h1 class="page-title">CHARACTERS</h1>
-            <p style="font-size: 14px; color: #ffd700; margin-top: 10px;">
-                Your Points: <span id="user-points">0</span>
-            </p>
+            <div class="points-banner">
+                <p>AVAILABLE POINTS: <span id="user-points">0</span></p>
+            </div>
         </div>
 
-        <!-- My Characters Section -->
         <section class="characters-section">
-            <h2 class="section-title">MY CHARACTERS</h2>
-
+            <h2 class="section-title">MY COLLECTION</h2>
             <div class="characters-grid" id="my-characters-grid">
-                <!-- Owned characters will be dynamically added here -->
+                <p class="loading-text">Loading your team...</p>
             </div>
         </section>
 
-        <!-- All Characters Section -->
         <section class="characters-section">
-            <h2 class="section-title">ALL CHARACTERS</h2>
-
+            <h2 class="section-title">CHARACTER LIBRARY</h2>
             <div class="characters-grid" id="all-characters-grid">
-                <!-- All characters will be dynamically added here -->
+                <p class="loading-text">Fetching library...</p>
             </div>
         </section>
-
-        <!-- CTA Section -->
-        <div class="cta-section">
-            <p class="cta-text">Complete more <a href="challenges.html" class="cta-link">challenges</a> to unlock more
-                characters!</p>
-        </div>
     </div>
 
-    <!-- Character Preview Modal -->
-    <div id="character-modal" class="modal" onclick="closeModal(event)">
+    <div id="character-modal" class="modal" onclick="closeModal()">
         <div class="modal-content" onclick="event.stopPropagation()">
             <span class="close-btn" onclick="closeModal()">&times;</span>
-            <h2 id="modal-character-name" class="modal-title"></h2>
+            <h2 id="modal-character-name" class="modal-title">Name</h2>
             <div class="level-carousel">
-                <button class="carousel-btn prev-btn" onclick="previousLevel()">‹</button>
+                <button class="carousel-btn" onclick="changePreviewLevel(-1)">‹</button>
                 <div class="level-preview">
                     <img id="modal-character-img" src="" alt="Character" onerror="handleImageError(this)">
                     <p id="modal-level-text" class="level-text">Level 1</p>
                 </div>
-                <button class="carousel-btn next-btn" onclick="nextLevel()">›</button>
+                <button class="carousel-btn" onclick="changePreviewLevel(1)">›</button>
             </div>
             <div class="level-dots">
                 <span class="dot" onclick="goToLevel(1)"></span>
@@ -85,430 +66,199 @@
             </div>
         </div>
     </div>
-    <script src="js/fetchUserPoints.js"></script>
+
+    <script src="js/characterAPI.js"></script>
+
     <script>
-        // All characters data
-        const allCharactersData = {
-            'sorcerer': { name: 'SORCERER', cost: 0, level: 1, maxLevel: 3, owned: true },
-            'knight': { name: 'KNIGHT', cost: 0, level: 1, maxLevel: 3, owned: true },
-            'zoomer': { name: 'ZOOMER', cost: 0, level: 1, maxLevel: 3, owned: true },
-            'mage': { name: 'MAGE', cost: 500, level: 1, maxLevel: 3, owned: false },
-            'wizard': { name: 'WIZARD', cost: 750, level: 1, maxLevel: 3, owned: false },
-            'bard': { name: 'BARD', cost: 1000, level: 1, maxLevel: 3, owned: false },
-            'storyteller': { name: 'STORY TELLER', cost: 1500, level: 1, maxLevel: 3, owned: false }
-        };
+        const BASE_URL = window.API_BASE_URL || 'http://localhost:3000/api';
 
-        // User points
+        let allCharactersData = [];
         let userPoints = 0;
+        let currentUser = JSON.parse(localStorage.getItem('user'));
+        let currentModalChar = null;
+        let currentPreviewLevel = 1;
 
-        // Handle image loading errors with a fallback
-        function handleImageError(img) {
-            console.error('Failed to load image:', img.src);
-            img.style.display = 'none';
-            const placeholder = img.parentElement;
-            if (!placeholder.querySelector('.img-error')) {
-                const errorMsg = document.createElement('div');
-                errorMsg.className = 'img-error';
-                errorMsg.textContent = '?';
-                errorMsg.style.cssText = 'font-size: 48px; color: #666; text-align: center; padding: 40px;';
-                placeholder.appendChild(errorMsg);
+        async function init() {
+            // Check if user exists
+            if (!currentUser || !currentUser.user_id) {
+                console.error("Auth Error: No user data found.");
+                window.location.href = 'index.html';
+                return;
             }
+
+            console.log("App started. User ID:", currentUser.user_id);
+            await refreshData();
         }
 
-        // Get correct image path
-        function getImagePath(charId, level) {
-            if (level === 1) {
-                return `./imgs/${charId}.png`;
-            } else {
-                return `./imgs/${charId}(${level}).png`;
-            }
-        }
-
-        // Load game state from localStorage and backend
-        async function loadGameState() {
-            // Fetch points from backend
-            const backendPoints = await fetchUserPoints();
-            if (backendPoints !== null) {
-                userPoints = backendPoints;
-            } else {
-                // Fallback to user in localStorage
-                const user = JSON.parse(localStorage.getItem('user'));
-                if (user && user.points !== undefined) {
-                    userPoints = user.points;
-                } else {
-                    userPoints = 0;
-                }
-            }
-
-            // Update points display
-            const userPointsElement = document.getElementById('user-points');
-            if (userPointsElement) {
-                userPointsElement.textContent = userPoints;
-            }
-
-            // Load character states
-            const savedCharacters = localStorage.getItem('charactersData');
-            if (savedCharacters) {
-                const loaded = JSON.parse(savedCharacters);
-                Object.keys(loaded).forEach(key => {
-                    if (allCharactersData[key]) {
-                        allCharactersData[key] = { ...allCharactersData[key], ...loaded[key] };
+        async function refreshData() {
+            try {
+                // 1. Fetch Points (wrapped in try/catch so points failure doesn't block characters)
+                try {
+                    const pointsRes = await fetch(`${BASE_URL}/users/${currentUser.user_id}`);
+                    if (pointsRes.ok) {
+                        const userData = await pointsRes.json();
+                        userPoints = userData.points || 0;
+                        document.getElementById('user-points').textContent = userPoints;
                     }
-                });
+                } catch (pErr) {
+                    console.warn("Could not fetch latest points, using 0.", pErr);
+                }
+
+                // 2. Fetch Characters
+                // Ensure fetchUserCharacters is defined in your js/characterAPI.js
+                allCharactersData = await fetchUserCharacters(currentUser.user_id);
+
+                if (!allCharactersData || !Array.isArray(allCharactersData)) {
+                    throw new Error("Invalid character data received");
+                }
+
+                console.log("Characters loaded:", allCharactersData.length);
+                renderLists();
+
+            } catch (err) {
+                console.error("Critical Refresh failure:", err);
+                document.getElementById('my-characters-grid').innerHTML =
+                    `<p style="color: #ff4444;">Connection Error. Please check if the server is running.</p>`;
+                document.getElementById('all-characters-grid').innerHTML =
+                    `<p style="color: #ff4444;">Could not load library.</p>`;
             }
         }
 
-        // Save game state to localStorage
-        function saveGameState() {
-            localStorage.setItem('charactersData', JSON.stringify(allCharactersData));
-            savePoints();
-        }
-
-        function savePoints() {
-            localStorage.setItem('userPoints', userPoints.toString());
-        }
-
-        async function updatePointsDisplay() {
-            // Fetch fresh points from backend
-            const backendPoints = await fetchUserPoints();
-            if (backendPoints !== null) {
-                userPoints = backendPoints;
-                document.getElementById('user-points').textContent = userPoints;
-            }
-        }
-
-        // Render all characters
-        function renderCharacters() {
+        function renderLists() {
             renderMyCharacters();
-            renderAllCharacters();
+            renderLibrary();
         }
 
-        // Render My Characters section
         function renderMyCharacters() {
             const grid = document.getElementById('my-characters-grid');
-            grid.innerHTML = '';
+            // 'owned' should be returned as 1 from your SQL query (via the LEFT JOIN)
+            const owned = allCharactersData.filter(c => c.owned === 1 || c.owned === true);
 
-            Object.keys(allCharactersData).forEach(charId => {
-                const char = allCharactersData[charId];
-                if (char.owned) {
-                    const card = createOwnedCharacterCard(charId, char);
-                    grid.appendChild(card);
-                }
-            });
+            if (owned.length === 0) {
+                grid.innerHTML = `<p style="grid-column: 1/-1; color: #888; text-align:center;">No characters yet. Unlock one below!</p>`;
+                return;
+            }
+
+            grid.innerHTML = owned.map(char => `
+                <div class="character-card owned">
+                    <div class="character-image-placeholder" onclick="openCharacterModal(${char.character_id})">
+                        <img src="${getImagePath(char.image_name, char.character_level)}" class="character-img" onerror="handleImageError(this)">
+                    </div>
+                    <div class="character-info">
+                        <h3 class="character-name">${char.character_name}</h3>
+                        <p class="lvl-tag">LVL ${char.character_level || 1}</p>
+                        ${char.character_level < 3 ?
+                    `<button class="action-btn upgrade" onclick="handleUpgrade(${char.character_id})">UPGRADE (50pts)</button>` :
+                    `<p class="max-msg">MAX LEVEL</p>`}
+                    </div>
+                </div>
+            `).join('');
         }
 
-        // Render All Characters section
-        function renderAllCharacters() {
+        function renderLibrary() {
             const grid = document.getElementById('all-characters-grid');
-            grid.innerHTML = '';
 
-            Object.keys(allCharactersData).forEach(charId => {
-                const char = allCharactersData[charId];
-                const card = createCharacterCard(charId, char);
-                grid.appendChild(card);
-            });
-        }
-
-        // Create owned character card (for My Characters section)
-        function createOwnedCharacterCard(charId, char) {
-            const card = document.createElement('div');
-            card.className = 'character-card owned';
-
-            const imagePath = getImagePath(charId, char.level);
-
-            card.innerHTML = `
-                <div class="character-image-placeholder" onclick="openCharacterModal('${charId}')" style="cursor: pointer;">
-                    <img src="${imagePath}" alt="${char.name}" id="${charId}-img" class="character-img" onerror="handleImageError(this)">
-                </div>
-                <div class="character-info">
-                    <h3 class="character-name">${char.name}</h3>
-                    <div class="upgrade-section">
-                        <p class="upgrade-level">Level: <span id="${charId}-level">${char.level}</span> / ${char.maxLevel}</p>
-                        <button class="upgrade-btn" id="${charId}-btn" onclick="upgradeCharacter('${charId}')">
-                            ${char.level >= char.maxLevel ? 'MAX LEVEL' : 'UPGRADE (50 pts)'}
-                        </button>
+            grid.innerHTML = allCharactersData.map(char => {
+                const isOwned = char.owned === 1 || char.owned === true;
+                return `
+                <div class="character-card ${isOwned ? 'unlocked' : 'locked'}">
+                    <div class="character-image-placeholder">
+                        <img src="${getImagePath(char.image_name, 1)}" 
+                             class="character-img" 
+                             style="filter: ${isOwned ? 'none' : 'grayscale(1) brightness(0.4)'}"
+                             onerror="handleImageError(this)">
+                        ${!isOwned ? '<div class="lock-icon">🔒</div>' : ''}
+                    </div>
+                    <div class="character-info">
+                        <h3 class="character-name">${char.character_name}</h3>
+                        ${isOwned ?
+                        '<p class="status-msg" style="color: #00ff00; font-size: 10px;">COLLECTED</p>' :
+                        `<button class="action-btn unlock" onclick="handleUnlock(${char.character_id}, ${char.points_needed})">
+                                UNLOCK (${char.points_needed} pts)
+                             </button>`
+                    }
                     </div>
                 </div>
-            `;
+            `}).join('');
+        }
 
-            // Disable button if max level
-            if (char.level >= char.maxLevel) {
-                const btn = card.querySelector('.upgrade-btn');
-                btn.disabled = true;
-                btn.style.opacity = '0.5';
-                btn.style.cursor = 'not-allowed';
+        async function handleUnlock(id, cost) {
+            if (userPoints < cost) {
+                return alert("Not enough points! Go complete some challenges.");
             }
 
-            return card;
-        }
-
-        // Create character card (for All Characters section)
-        function createCharacterCard(charId, char) {
-            const card = document.createElement('div');
-            card.className = 'character-card';
-
-            const imagePath = getImagePath(charId, char.level);
-
-            // Calculate opacity based on ownership
-            const imageOpacity = char.owned ? 1 : 0.3;
-            const overlayDisplay = char.owned ? 'none' : 'flex';
-
-            card.innerHTML = `
-                <div class="character-image-placeholder" onclick="openCharacterModal('${charId}')" style="cursor: pointer; position: relative;">
-                    <img src="${imagePath}" alt="${char.name}" class="character-img" 
-                         style="opacity: ${imageOpacity};" onerror="handleImageError(this)">
-                    <div class="locked-overlay" style="display: ${overlayDisplay};">
-                        <span class="lock-icon">🔒</span>
-                    </div>
-                </div>
-                <div class="character-info">
-                    <h3 class="character-name">${char.name}</h3>
-                    <div class="unlock-section">
-                        ${char.owned
-                    ? `<p class="owned-badge">✓ OWNED</p>
-                               <p class="level-text">Level ${char.level}</p>`
-                    : `<p class="cost-text">Cost: ${char.cost} pts</p>
-                               <button class="unlock-btn" onclick="unlockCharacter('${charId}')">UNLOCK</button>`
-                }
-                    </div>
-                </div>
-            `;
-
-            return card;
-        }
-
-        // Upgrade character function
-        async function upgradeCharacter(charId) {
-            const char = allCharactersData[charId];
-
-            // Check if max level
-            if (char.level >= char.maxLevel) {
-                alert('This character is already at max level!');
-                return;
+            if (confirm(`Unlock this character for ${cost} points?`)) {
+                const result = await unlockCharacter(id);
+                if (result) await refreshData();
             }
+        }
 
-            // Check if user has enough points
+        async function handleUpgrade(id) {
             if (userPoints < 50) {
-                alert(`Not enough points! You need 50 points but only have ${userPoints}.`);
-                return;
+                return alert("You need 50 points to level up!");
             }
 
-            // Confirm upgrade
-            const confirmUpgrade = confirm(
-                `Upgrade ${char.name} to Level ${char.level + 1}?\n\nCost: 50 points\nYour points: ${userPoints}\n\nAfter upgrade: ${userPoints - 50} points`
-            );
-
-            if (confirmUpgrade) {
-                // Deduct points
-                userPoints -= 50;
-
-                // Level up character
-                char.level++;
-
-                // Save and update display
-                saveGameState();
-                updatePointsDisplay();
-                renderCharacters();
-
-                alert(`${char.name} upgraded to level ${char.level}!`);
-
-                // Refresh points from backend
-                await updatePointsDisplay();
-            }
+            const result = await upgradeCharacterAPI(currentUser.user_id, id);
+            if (result) await refreshData();
         }
 
-        // Unlock character function
-        async function unlockCharacter(charId) {
-            const char = allCharactersData[charId];
-
-            // Check if already owned
-            if (char.owned) {
-                alert('You already own this character!');
-                return;
-            }
-
-            // Check if user has enough points
-            if (userPoints < char.cost) {
-                alert(`Not enough points! You need ${char.cost} points but only have ${userPoints}.`);
-                return;
-            }
-
-            // Confirm unlock
-            const confirmUnlock = confirm(
-                `Unlock ${char.name}?\n\nCost: ${char.cost} points\nYour points: ${userPoints}\n\nAfter unlock: ${userPoints - char.cost} points`
-            );
-
-            if (confirmUnlock) {
-                // Deduct points
-                userPoints -= char.cost;
-
-                // Unlock character
-                char.owned = true;
-
-                // Save and update display
-                saveGameState();
-                updatePointsDisplay();
-                renderCharacters();
-
-                alert(`${char.name} unlocked successfully!`);
-
-                // Refresh points from backend
-                await updatePointsDisplay();
-            }
+        function getImagePath(name, lvl) {
+            const level = lvl || 1;
+            // Assumes level 1 is name.png and level 2+ is name(2).png
+            return level === 1 ? `./imgs/${name}.png` : `./imgs/${name}(${level}).png`;
         }
 
-        // Reset progress function (for testing)
-        function resetProgress() {
-            if (confirm('Reset all progress? This will give you 1000 points and reset all characters.')) {
-                localStorage.removeItem('charactersData');
-                localStorage.removeItem('userPoints');
-                location.reload();
-            }
+        function toggleMenu(e) {
+            e.stopPropagation();
+            document.getElementById('menuDropdown').classList.toggle('show');
         }
 
-        // Add points function (for testing)
-        function addTestPoints(amount) {
-            userPoints += amount;
-            savePoints();
-            updatePointsDisplay();
-            alert(`Added ${amount} points! Total: ${userPoints}`);
-        }
-
-        // Menu toggle functionality
-        let menuOpen = false;
-
-        function toggleMenu(event) {
-            event.stopPropagation();
-            const menu = document.getElementById('menuDropdown');
-            const hamburger = document.querySelector('.hamburger');
-
-            let overlay = document.querySelector('.menu-overlay');
-            if (!overlay) {
-                overlay = document.createElement('div');
-                overlay.className = 'menu-overlay';
-                document.body.appendChild(overlay);
-                overlay.addEventListener('click', closeMenu);
-            }
-
-            if (menuOpen) {
-                closeMenu();
-            } else {
-                menu.classList.add('show');
-                hamburger.classList.add('active');
-                overlay.classList.add('show');
-                menuOpen = true;
-            }
-        }
-
-        function closeMenu() {
-            const menu = document.getElementById('menuDropdown');
-            const hamburger = document.querySelector('.hamburger');
-            const overlay = document.querySelector('.menu-overlay');
-
-            if (menu) {
-                menu.classList.remove('show');
-            }
-            if (hamburger) {
-                hamburger.classList.remove('active');
-            }
-            if (overlay) {
-                overlay.classList.remove('show');
-            }
-            menuOpen = false;
-        }
-
-        document.addEventListener('click', function (event) {
-            const menu = document.getElementById('menuDropdown');
-            const hamburger = document.querySelector('.hamburger');
-
-            if (menuOpen && !menu.contains(event.target) && !hamburger.contains(event.target)) {
-                closeMenu();
-            }
-        });
-
-        document.addEventListener('keydown', function (event) {
-            if (menuOpen && event.key === 'Escape') {
-                closeMenu();
-            }
-        });
-
-        // Testing commands - accessible from browser console
-        window.addPoints = function (amount) {
-            addTestPoints(amount || 100);
-        };
-
-        window.resetGame = function () {
-            resetProgress();
-        };
-
-        // Modal functionality for viewing all character levels
-        let currentModalChar = null;
-        let currentModalLevel = 1;
-
-        function openCharacterModal(charId) {
-            currentModalChar = charId;
-            const char = allCharactersData[charId];
-            currentModalLevel = 1;
-
-            document.getElementById('modal-character-name').textContent = char.name;
-            updateModalDisplay();
+        function openCharacterModal(id) {
+            currentModalChar = allCharactersData.find(c => c.character_id === id);
+            currentPreviewLevel = currentModalChar.character_level || 1;
+            updateModal();
             document.getElementById('character-modal').style.display = 'flex';
         }
 
-        function closeModal(event) {
-            if (!event || event.target.id === 'character-modal' || event.target.className === 'close-btn') {
-                document.getElementById('character-modal').style.display = 'none';
-                currentModalChar = null;
-            }
+        function closeModal() {
+            document.getElementById('character-modal').style.display = 'none';
         }
 
-        function updateModalDisplay() {
+        function updateModal() {
             if (!currentModalChar) return;
+            document.getElementById('modal-character-name').textContent = currentModalChar.character_name;
+            document.getElementById('modal-character-img').src = getImagePath(currentModalChar.image_name, currentPreviewLevel);
+            document.getElementById('modal-level-text').textContent = `Level ${currentPreviewLevel} View`;
 
-            const imagePath = getImagePath(currentModalChar, currentModalLevel);
-
-            document.getElementById('modal-character-img').src = imagePath;
-            document.getElementById('modal-level-text').textContent = `Level ${currentModalLevel}`;
-
-            // Update dots
             const dots = document.querySelectorAll('.dot');
-            dots.forEach((dot, index) => {
-                if (index === currentModalLevel - 1) {
-                    dot.classList.add('active');
-                } else {
-                    dot.classList.remove('active');
-                }
-            });
+            dots.forEach((d, i) => d.classList.toggle('active', i + 1 === currentPreviewLevel));
         }
 
-        function nextLevel() {
-            if (currentModalLevel < 3) {
-                currentModalLevel++;
-                updateModalDisplay();
-            }
+        function changePreviewLevel(dir) {
+            currentPreviewLevel = ((currentPreviewLevel + dir - 1 + 3) % 3) + 1;
+            updateModal();
         }
 
-        function previousLevel() {
-            if (currentModalLevel > 1) {
-                currentModalLevel--;
-                updateModalDisplay();
-            }
+        function goToLevel(lvl) {
+            currentPreviewLevel = lvl;
+            updateModal();
         }
 
-        function goToLevel(level) {
-            currentModalLevel = level;
-            updateModalDisplay();
+        function handleImageError(img) {
+            img.src = './imgs/placeholder.png'; 
         }
 
-        // Initialize on page load
-        window.addEventListener('DOMContentLoaded', async function () {
-            await loadGameState();
-            renderCharacters();
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
 
-            console.log('🎮 Testing Commands:');
-            console.log('addPoints(amount) - Add points (default 100)');
-            console.log('resetGame() - Reset all progress');
+        // Close menu if clicking outside
+        document.addEventListener('click', () => {
+            document.getElementById('menuDropdown').classList.remove('show');
         });
+
+        window.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 

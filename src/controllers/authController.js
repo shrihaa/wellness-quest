@@ -1,226 +1,71 @@
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const User = require('../models/userModel');
-const Challenge = require('../models/wellnessChallengeModel');
+const authModel = require('../models/authModel');
+const userCharacterModel = require('../models/userCharacterModel');
 
-const secretKey = process.env.JWT_SECRET_KEY;
-const tokenDuration = process.env.JWT_EXPIRES_IN;
-const tokenAlgorithm = process.env.JWT_ALGORITHM;
+// Register a user
+module.exports.register = (req, res) => {
+    const { username, password } = req.body;
 
-const authController = {
-    // Register/Signup
-    register: (req, res) => {
-        const { username, password } = req.body;
-
-        // Validation
-        if (!username || !password) {
-            return res.status(400).json({
-                success: false,
-                message: 'Please provide username and password'
-            });
-        }
-
-        if (username.length < 5) {
-            return res.status(400).json({
-                success: false,
-                message: 'Username must be at least 5 characters'
-            });
-        }
-
-        // Password validation
-        const passwordRegex = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*]).{8,}$/;
-        if (!passwordRegex.test(password)) {
-            return res.status(400).json({
-                success: false,
-                errors: [
-                    'Password must be at least 8 characters',
-                    'Must contain a number',
-                    'Must contain uppercase and lowercase letters',
-                    'Must contain a special character (!@#$%^&*)'
-                ]
-            });
-        }
-
-        // Check if username already exists
-        User.getUserByUsername(username, (err, existingUser) => {
-            if (err) {
-                return res.status(500).json({
-                    success: false,
-                    message: 'Database error'
-                });
-            }
-
-            if (existingUser) {
-                return res.status(409).json({
-                    success: false,
-                    message: 'Username already exists'
-                });
-            }
-
-            // Hash password
-            bcrypt.hash(password, 10, (err, hashedPassword) => {
-                if (err) {
-                    return res.status(500).json({
-                        success: false,
-                        message: 'Error hashing password'
-                    });
-                }
-
-                // Create user with hashed password
-                const userData = {
-                    username: username,
-                    password: hashedPassword
-                };
-
-                User.createUser(userData, (err, newUserId) => {
-                    if (err) {
-                        return res.status(500).json({
-                            success: false,
-                            message: 'Error creating user'
-                        });
-                    }
-
-                    // DEFAULT CHALLENGES TO CREATE FOR NEW USERS
-                    const defaultChallenges = [
-                        { description: "Touch grass IRL - Take a 15-minute walk outside", points: 10, user_id: newUserId },
-                        { description: "Stairs over elevator? Respect. - Take the stairs today", points: 20, user_id: newUserId },
-                        { description: "Sleep like a boss - Get 7+ hours of sleep", points: 10, user_id: newUserId },
-                        { description: "IRL > DMs - Talk to a friend face-to-face", points: 20, user_id: newUserId },
-                        { description: "Help a homie - Assist someone without being asked", points: 20, user_id: newUserId },
-                        { description: "Digital detox (mini edition) - No phone for 1 hour", points: 10, user_id: newUserId },
-                        { description: "Declutter your chaos - Clean your desk or room", points: 10, user_id: newUserId }
-                    ];
-
-                    // Insert all default challenges
-                    let challengesCreated = 0;
-                    let hasError = false;
-                    const totalChallenges = defaultChallenges.length;
-
-                    // If no challenges to create, send response immediately
-                    if (totalChallenges === 0) {
-                        const token = jwt.sign(
-                            { user_id: newUserId, username: username },
-                            secretKey,
-                            { expiresIn: tokenDuration, algorithm: tokenAlgorithm }
-                        );
-
-                        return res.status(201).json({
-                            success: true,
-                            message: 'Account created successfully!',
-                            token: token,
-                            user: {
-                                user_id: newUserId,
-                                username: username,
-                                points: 0
-                            },
-                            redirect: '/challenges.html'
-                        });
-                    }
-
-                    // Create each default challenge
-                    defaultChallenges.forEach(challengeData => {
-                        Challenge.createChallenge(challengeData, (err, result) => {
-                            if (err && !hasError) {
-                                hasError = true;
-                                console.error('Error creating default challenge:', err);
-                                // Continue anyway - user is already created
-                            }
-
-                            challengesCreated++;
-
-                            // After all challenges are processed, send response
-                            if (challengesCreated === totalChallenges) {
-                                // Generate JWT token
-                                const token = jwt.sign(
-                                    { user_id: newUserId, username: username },
-                                    secretKey,
-                                    { expiresIn: tokenDuration, algorithm: tokenAlgorithm }
-                                );
-
-                                res.status(201).json({
-                                    success: true,
-                                    message: 'Account created successfully!',
-                                    token: token,
-                                    user: {
-                                        user_id: newUserId,
-                                        username: username,
-                                        points: 0
-                                    },
-                                    redirect: '/challenges.html'
-                                });
-                            }
-                        });
-                    });
-                });
-            });
-        });
-    },
-
-    // Login
-    login: (req, res) => {
-        const { username, password } = req.body;
-
-        // Validation
-        if (!username || !password) {
-            return res.status(400).json({
-                success: false,
-                message: 'Please provide username and password'
-            });
-        }
-
-        // Find user by username
-        User.getUserByUsername(username, (err, user) => {
-            if (err) {
-                return res.status(500).json({
-                    success: false,
-                    message: 'Database error'
-                });
-            }
-
-            if (!user) {
-                return res.status(401).json({
-                    success: false,
-                    message: 'Invalid username or password'
-                });
-            }
-
-            // Compare password with hashed password
-            bcrypt.compare(password, user.password, (err, isMatch) => {
-                if (err) {
-                    return res.status(500).json({
-                        success: false,
-                        message: 'Error checking password'
-                    });
-                }
-
-                if (!isMatch) {
-                    return res.status(401).json({
-                        success: false,
-                        message: 'Invalid username or password'
-                    });
-                }
-
-                // Generate JWT token
-                const token = jwt.sign(
-                    { user_id: user.user_id, username: user.username },
-                    secretKey,
-                    { expiresIn: tokenDuration, algorithm: tokenAlgorithm }
-                );
-
-                res.json({
-                    success: true,
-                    message: 'Login successful!',
-                    token: token,
-                    user: {
-                        user_id: user.user_id,
-                        username: user.username,
-                        points: user.points
-                    },
-                    redirect: '/challenges.html'
-                });
-            });
-        });
+    if (!username || !password) {
+        return res.status(400).json({ message: "Username and password are required" });
     }
+
+    // Pass RAW data to model (Model handles hashing)
+    authModel.register({ username, password }, (error, userResult) => {
+        if (error) {
+            console.error("Registration Error:", error);
+            if (error.code === 'ER_DUP_ENTRY') {
+                return res.status(409).json({ message: "Username already exists" });
+            }
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+
+        const userId = userResult.user_id;
+
+        // Give user their starter characters
+        userCharacterModel.initializeDefaultCharacters({ user_id: userId }, (charError, charResults) => {
+            if (charError) {
+                console.error("Starter Character Error:", charError);
+                // We still return 201 because the user account was created successfully
+            }
+
+            return res.status(201).json({
+                message: "User registered successfully",
+                user_id: userId,
+                username: userResult.username
+            });
+        });
+    });
 };
 
-module.exports = authController;
+// Login a user
+module.exports.login = (req, res) => {
+    const { username, password } = req.body;
+
+    if (!username || !password) {
+        return res.status(400).json({ message: "Username and password are required" });
+    }
+
+    authModel.login({ username, password }, (error, loginResult) => {
+        if (error) {
+            console.error("Login Error:", error);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+
+        if (loginResult === null) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        if (loginResult === false) {
+            return res.status(401).json({ message: "Invalid password" });
+        }
+
+        // Success: Return token and user info
+        return res.status(200).json({
+            message: "Login successful",
+            token: loginResult.token,
+            user_id: loginResult.user_id,
+            username: loginResult.username,
+            points: loginResult.points
+        });
+    });
+};
