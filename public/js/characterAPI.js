@@ -68,7 +68,7 @@ async function unlockCharacter(characterId) {
 async function upgradeCharacterAPI(userId, characterId) {
     try {
         const response = await fetch(`${API_BASE_URL}/characters/upgrade`, {
-            method: 'PUT',
+            method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 user_id: parseInt(userId),

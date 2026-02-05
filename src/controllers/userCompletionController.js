@@ -1,6 +1,7 @@
 const userCompletionModel = require('../models/userCompletionModel');
 const userModel = require('../models/userModel');
 const challengeModel = require('../models/wellnessChallengeModel');
+const streakController = require('./userStreakController');
 
 //function to create a completion in the usercompletion table
 module.exports.createCompletion = (req, res, next) => {
@@ -99,11 +100,13 @@ module.exports.getCompletion = (req, res, next) => {
             return res.status(500).json({ message: "Internal Server Error" });
         }
         else {
-            // Include points earned in the response
+            // Include points earned and streak info in the response
             const response = {
                 ...results[0],
                 points_earned: res.locals.pointsEarned,
-                total_points: res.locals.totalPoints
+                total_points: res.locals.totalPoints,
+                current_streak: res.locals.current_streak,
+                longest_streak: res.locals.longest_streak
             };
             return res.status(201).json(response);
             //returns an object

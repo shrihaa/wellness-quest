@@ -2,13 +2,15 @@ const express = require('express');
 const router = express.Router();
 
 //link controller to route
-const userController = require('../controllers/userController')
+const userController = require('../controllers/userController');
+const streakController = require('../controllers/userStreakController');
 
 //defining individual route methods
-router.post('/', userController.checkUsernameExists, userController.createUsername, userController.getUserById)
-router.get('/', userController.getAllUsers)
-router.get('/:id', userController.getUserById)
-router.put('/:id', userController.checkConflict, userController.updateUserById, userController.getUserById)
+router.post('/', userController.checkUsernameExists, userController.createUsername, userController.getUserById);
+router.get('/', userController.getAllUsers);
+router.get('/:id', userController.getUserById);
+router.get('/:id/streak', streakController.getUserStreak);
+router.put('/:id', userController.checkConflict, userController.updateUserById, userController.getUserById);
 router.delete('/:id', userController.deleteUserById);
 
 module.exports = router;

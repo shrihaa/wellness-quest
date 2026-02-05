@@ -12,6 +12,6 @@ router.post('/unlock', characterController.unlockCharacter);
 
 // 3. Upgrade an existing character
 // Used by: upgradeCharacterAPI(userId, characterId)
-router.put('/upgrade', characterController.upgradeCharacter);
+router.post('/upgrade', characterController.upgradeCharacter);
 
 module.exports = router;

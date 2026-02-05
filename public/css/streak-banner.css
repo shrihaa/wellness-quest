@@ -1,0 +1,53 @@
+/* Streak Banner Styling for Characters/Dashboard Page */
+.streak-banner {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+    border: 3px solid #ffd700;
+    border-radius: 10px;
+    padding: 15px 25px;
+    margin: 15px auto;
+    max-width: 600px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+    animation: pulse 2s infinite;
+}
+
+.streak-banner p {
+    margin: 0;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 14px;
+    color: #ffffff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.streak-banner span {
+    color: #ffd700;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+    }
+}
+
+@media (max-width: 768px) {
+    .streak-banner {
+        padding: 12px 20px;
+        margin: 10px auto;
+    }
+
+    .streak-banner p {
+        font-size: 10px;
+    }
+
+    .streak-banner span {
+        font-size: 14px;
+    }
+}

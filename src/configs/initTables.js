@@ -7,6 +7,7 @@ const initDatabase = async () => {
 
     // 2. Drop tables (Added 'review' here since your error mentioned it)
     'DROP TABLE IF EXISTS UserCompletion',
+    'DROP TABLE IF EXISTS UserStreak',
     'DROP TABLE IF EXISTS UserCharacter',
     'DROP TABLE IF EXISTS WellnessChallenge',
     'DROP TABLE IF EXISTS review',
@@ -60,6 +61,15 @@ const initDatabase = async () => {
             details TEXT,
             completion_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (challenge_id) REFERENCES WellnessChallenge(challenge_id) ON DELETE CASCADE,
+            FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE CASCADE
+        )`,
+
+    // Create UserStreak table
+    `CREATE TABLE UserStreak (
+            user_id INT PRIMARY KEY,
+            current_streak INT DEFAULT 0,
+            longest_streak INT DEFAULT 0,
+            last_completed_date DATE,
             FOREIGN KEY (user_id) REFERENCES User(user_id) ON DELETE CASCADE
         )`,
 

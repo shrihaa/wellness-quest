@@ -69,7 +69,7 @@
                     <h2 class="card-title">LONGEST STREAK</h2>
                     <div class="streak-display">
                         <div class="fire-icon">🔥</div>
-                        <p class="streak-days">000 days!</p>
+                        <p class="streak-days" id="longestStreakDisplay">000 days!</p>
                     </div>
                 </div>
 
@@ -97,6 +97,7 @@
     </div>
 
     <script src="js/fetchUserPoints.js"></script>
+    <script src="js/fetchUserStreak.js"></script>
     <script>
         const API_BASE_URL = 'http://localhost:3000/api';
 
@@ -120,6 +121,9 @@
 
             // Fetch and display points from backend
             await updatePointsDisplay();
+
+            // Fetch and display streak data
+            await updateStreakDisplay();
         }
 
         // Logout functionality

@@ -69,3 +69,47 @@ module.exports.login = (req, res) => {
         });
     });
 };
+
+// Helper function to check and reset streak if needed
+function checkAndResetStreak(userId, callback) {
+    const todayDate = new Date().toISOString().split('T')[0];
+    const yesterdayDate = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+    userStreakModel.getUserStreak({ user_id: userId }, (error, results) => {
+        if (error || !results || results.length === 0) {
+            // No streak data or error, just continue
+            return callback();
+        }
+
+        const streakData = results[0];
+        const lastCompletedDate = streakData.last_completed_date;
+
+        if (!lastCompletedDate) {
+            return callback();
+        }
+
+        // Convert date to string
+        const lastCompletedStr = lastCompletedDate instanceof Date
+            ? lastCompletedDate.toISOString().split('T')[0]
+            : String(lastCompletedDate).split(' ')[0];
+
+        // If last completion was before yesterday, reset current streak
+        if (lastCompletedStr < yesterdayDate) {
+            const updateData = {
+                user_id: userId,
+                current_streak: 0,
+                longest_streak: streakData.longest_streak,
+                last_completed_date: lastCompletedStr
+            };
+
+            userStreakModel.updateUserStreak(updateData, (error) => {
+                if (error) {
+                    console.error("Error resetting streak:", error);
+                }
+                callback();
+            });
+        } else {
+            callback();
+        }
+    });
+}
