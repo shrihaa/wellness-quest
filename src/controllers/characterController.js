@@ -23,7 +23,7 @@ module.exports.unlockCharacter = (req, res) => {
 
     // A. Check if user already owns it
     userCharacterModel.checkOwnership({ user_id, character_id }, (err, ownedResults) => {
-        if (ownedResults.length > 0) return res.status(400).json({ message: "Already owned!" });
+        if (ownedResults.length > 0) return res.status(400).json({ success: false, message: "Already owned!" });
 
         // B. Get character cost and user points
         const checkPointsQuery = `
@@ -32,19 +32,23 @@ module.exports.unlockCharacter = (req, res) => {
             WHERE c.character_id = ? AND u.user_id = ?`;
 
         pool.query(checkPointsQuery, [character_id, user_id], (err, results) => {
-            if (err || results.length === 0) return res.status(404).json({ message: "Data not found" });
+            if (err || results.length === 0) return res.status(404).json({ success: false, message: "Data not found" });
 
             const { points_needed, points } = results[0];
 
-            if (points < points_needed) return res.status(400).json({ message: "Not enough points!" });
+            if (points < points_needed) return res.status(400).json({ success: false, message: "Not enough points!" });
 
             // C. Transaction: Deduct points and Grant character
             pool.query('UPDATE User SET points = points - ? WHERE user_id = ?', [points_needed, user_id], (err) => {
-                if (err) return res.status(500).json({ message: "Deduction failed" });
+                if (err) return res.status(500).json({ success: false, message: "Deduction failed" });
 
                 userCharacterModel.unlockForUser({ user_id, character_id }, (err) => {
-                    if (err) return res.status(500).json({ message: "Unlock failed" });
-                    res.status(200).json({ message: "Character unlocked successfully!" });
+                    if (err) return res.status(500).json({ success: false, message: "Unlock failed" });
+                    res.status(200).json({
+                        success: true,
+                        message: "Character unlocked successfully!",
+                        points_deducted: points_needed
+                    });
                 });
             });
         });
@@ -63,16 +67,20 @@ module.exports.upgradeCharacter = (req, res) => {
         WHERE u.user_id = ? AND uc.character_id = ?`;
 
     pool.query(sql, [user_id, character_id], (err, results) => {
-        if (results.length === 0) return res.status(404).json({ message: "Character not found" });
+        if (results.length === 0) return res.status(404).json({ success: false, message: "Character not found" });
 
         const { points, character_level } = results[0];
-        if (character_level >= 3) return res.status(400).json({ message: "Max level reached!" });
-        if (points < COST_TO_UPGRADE) return res.status(400).json({ message: "Need 50 points!" });
+        if (character_level >= 3) return res.status(400).json({ success: false, message: "Max level reached!" });
+        if (points < COST_TO_UPGRADE) return res.status(400).json({ success: false, message: "Need 50 points!" });
 
         // Deduct points and increment level
         pool.query('UPDATE User SET points = points - ? WHERE user_id = ?', [COST_TO_UPGRADE, user_id], () => {
             userCharacterModel.upgradeLevel({ user_id, character_id }, () => {
-                res.status(200).json({ message: "Upgraded successfully!" });
+                res.status(200).json({
+                    success: true,
+                    message: "Upgraded successfully!",
+                    points_deducted: COST_TO_UPGRADE
+                });
             });
         });
     });
