@@ -13,7 +13,7 @@
     <!-- Hamburger Menu -->
     <div class="hamburger-menu">
         <button class="hamburger" onclick="toggleMenu(event)">
-            <span class="bar"></span>   
+            <span class="bar"></span>
             <span class="bar"></span>
             <span class="bar"></span>
         </button>
@@ -138,16 +138,24 @@
 
                 const data = await response.json();
 
-                if (data.success) {
-                    alert(data.message); // "account created"
+                console.log('Signup response:', data); // Debug log
+
+                if (response.ok && data.token) {
+                    alert('Account created successfully!');
+
+                    // Save data to localStorage
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data.user));
-                    window.location.href = data.redirect; // challenges.html
+
+                    console.log("Signup success, redirecting to characters.html...");
+
+                    // Force redirect
+                    window.location.href = 'characters.html';
                 } else {
                     if (data.errors) {
                         alert(data.errors.join('\n'));
                     } else {
-                        alert(data.message);
+                        alert(data.message || 'Signup failed');
                     }
                 }
             } catch (error) {

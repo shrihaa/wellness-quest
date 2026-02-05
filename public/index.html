@@ -10,7 +10,6 @@
 </head>
 
 <body>
-    <!-- Hamburger Menu -->
     <div class="hamburger-menu">
         <button class="hamburger" onclick="toggleMenu(event)">
             <span class="bar"></span>
@@ -24,7 +23,6 @@
         </nav>
     </div>
 
-    <!-- Animated background shapes -->
     <div class="bg-shapes">
         <div class="shape"></div>
         <div class="shape"></div>
@@ -33,26 +31,21 @@
 
     <div class="container">
         <div class="game-border">
-            <!-- Title Section -->
             <h1 class="title">WELLNESS<br>CHALLENGE</h1>
 
-            <!-- Description -->
             <p class="description">Complete one every day<br>to earn more points!</p>
 
-            <!-- Login Form -->
             <div class="form-container">
                 <input type="text" class="input-field" placeholder="USERNAME" id="username">
                 <input type="password" class="input-field" placeholder="PASSWORD" id="password">
                 <button class="btn btn-secondary" onclick="logIn()">LOG IN</button>
             </div>
 
-            <!-- Sign Up Link -->
             <div class="signup-section">
                 <p class="signup-text">No account yet?</p>
                 <button class="btn btn-signup" onclick="redirectToSignup()">SIGN UP</button>
             </div>
 
-            <!-- Decorative corners -->
             <div class="corner corner-tl"></div>
             <div class="corner corner-tr"></div>
             <div class="corner corner-bl"></div>
@@ -61,7 +54,7 @@
     </div>
 
     <script>
-        // API Base URL - Update this if your backend is on a different port
+        // API Base URL
         const API_BASE_URL = 'http://localhost:3000/api';
 
         // Login function with fetch API
@@ -69,7 +62,6 @@
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
 
-            // Basic validation
             if (!username || !password) {
                 alert('Please enter both username and password');
                 return;
@@ -78,28 +70,46 @@
             try {
                 const response = await fetch(`${API_BASE_URL}/auth/login`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        username: username,
-                        password: password
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
                 });
 
                 const data = await response.json();
 
-                if (data.success) {
-                    alert(data.message); // "login successful"
-                    localStorage.setItem('token', data.token);
-                    localStorage.setItem('user', JSON.stringify(data.user));
-                    window.location.href = data.redirect; // challenges.html
-                } else {
-                    alert(data.message);
+                console.log('Login response:', data);
+
+                // Check if login was successful
+                if (!response.ok) {
+                    alert(data.message || 'Login failed');
+                    return;
                 }
+
+                if (!data.token) {
+                    alert('Server did not return a token');
+                    return;
+                }
+
+                // ✅ FIX: Build user object from the flat response structure
+                const user = {
+                    user_id: data.user_id,
+                    username: data.username,
+                    points: data.points || 0
+                };
+
+                console.log('✓ Login successful! Saving data...');
+
+                // Save to localStorage
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(user));
+
+                console.log('✓ Redirecting to characters.html');
+
+                // Redirect
+                window.location.href = 'characters.html';
+
             } catch (error) {
                 console.error('Login error:', error);
-                alert('Network error. Please try again.');
+                alert('Network error: ' + error.message);
             }
         }
 
@@ -117,10 +127,25 @@
 
         // Check if user is already logged in
         function checkIfLoggedIn() {
-            const token = localStorage.getItem('token');
-            if (token) {
-                // If already logged in, redirect to challenges
-                window.location.href = 'challenges.html';
+            try {
+                const token = localStorage.getItem('token');
+                const userStr = localStorage.getItem('user');
+
+                console.log('Checking login status...');
+                console.log('Token exists:', !!token);
+                console.log('User string:', userStr);
+
+                if (token && userStr && userStr !== 'undefined' && userStr !== 'null') {
+                    const user = JSON.parse(userStr);
+                    if (user && user.user_id) {
+                        console.log('User already logged in, redirecting to characters...');
+                        window.location.href = 'characters.html';
+                    }
+                }
+            } catch (e) {
+                console.error('Error checking login status:', e);
+                // Clear bad data
+                localStorage.clear();
             }
         }
 
@@ -129,7 +154,6 @@
             event.stopPropagation();
             const menu = document.getElementById('menuDropdown');
             menu.classList.toggle('show');
-            console.log('Menu toggled:', menu.classList.contains('show'));
         }
 
         // Close menu when clicking outside
@@ -137,12 +161,12 @@
             const menu = document.getElementById('menuDropdown');
             const hamburger = document.querySelector('.hamburger');
 
-            if (!hamburger.contains(event.target)) {
+            if (menu && !menu.contains(event.target) && hamburger && !hamburger.contains(event.target)) {
                 menu.classList.remove('show');
             }
         });
 
-        // Check if user is already logged in when page loads
+        // Check login status when page loads
         document.addEventListener('DOMContentLoaded', checkIfLoggedIn);
     </script>
 </body>

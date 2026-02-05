@@ -67,6 +67,17 @@
         </div>
     </div>
 
+    <script>
+        // Initialize menuOpen FIRST before any HTML can call toggleMenu
+        let menuOpen = false;
+
+        // Image error handler - must be defined early for inline onerror handlers
+        function handleImageError(img) {
+            console.warn('Image failed to load:', img.src);
+            img.src = './imgs/placeholder.png';
+        }
+    </script>
+
     <script src="js/characterAPI.js"></script>
 
     <script>
@@ -74,15 +85,35 @@
 
         let allCharactersData = [];
         let userPoints = 0;
-        let currentUser = JSON.parse(localStorage.getItem('user'));
+        let currentUser = null;
         let currentModalChar = null;
         let currentPreviewLevel = 1;
+
+        // Safely parse user data from localStorage
+        try {
+            const userStr = localStorage.getItem('user');
+            if (userStr && userStr !== 'undefined') {
+                currentUser = JSON.parse(userStr);
+            }
+        } catch (e) {
+            console.error('Failed to parse user from localStorage:', e);
+            currentUser = null;
+        }
 
         async function init() {
             // Check if user exists
             if (!currentUser || !currentUser.user_id) {
-                console.error("Auth Error: No user data found.");
-                window.location.href = 'index.html';
+                console.error("Auth Error: No user data found in localStorage.");
+                console.log("Current localStorage user:", localStorage.getItem('user'));
+                console.log("Current localStorage token:", localStorage.getItem('token'));
+
+                // Prevent infinite redirect loop
+                if (window.location.pathname.includes('characters.html')) {
+                    // We're already on characters page with no auth, so redirect ONCE
+                    alert('Please log in first!');
+                    localStorage.clear(); // Clear any bad data
+                    window.location.replace('index.html'); // Use replace to prevent back button loop
+                }
                 return;
             }
 
@@ -92,35 +123,63 @@
 
         async function refreshData() {
             try {
-                // 1. Fetch Points (wrapped in try/catch so points failure doesn't block characters)
+                console.log("=== REFRESH DATA START ===");
+                console.log("Base URL:", BASE_URL);
+                console.log("User ID:", currentUser.user_id);
+
+                // 1. Fetch Points
                 try {
                     const pointsRes = await fetch(`${BASE_URL}/users/${currentUser.user_id}`);
+                    console.log("Points response status:", pointsRes.status);
+
                     if (pointsRes.ok) {
                         const userData = await pointsRes.json();
                         userPoints = userData.points || 0;
                         document.getElementById('user-points').textContent = userPoints;
+                        console.log("✓ Points loaded:", userPoints);
                     }
                 } catch (pErr) {
                     console.warn("Could not fetch latest points, using 0.", pErr);
                 }
 
-                // 2. Fetch Characters
-                // Ensure fetchUserCharacters is defined in your js/characterAPI.js
-                allCharactersData = await fetchUserCharacters(currentUser.user_id);
+                // 2. Fetch Characters - Direct API call
+                console.log("Fetching characters from:", `${BASE_URL}/characters/user/${currentUser.user_id}`);
 
-                if (!allCharactersData || !Array.isArray(allCharactersData)) {
-                    throw new Error("Invalid character data received");
+                const charactersRes = await fetch(`${BASE_URL}/characters/user/${currentUser.user_id}`);
+                console.log("Characters response status:", charactersRes.status);
+
+                if (!charactersRes.ok) {
+                    throw new Error(`Failed to fetch characters: ${charactersRes.status} ${charactersRes.statusText}`);
                 }
 
-                console.log("Characters loaded:", allCharactersData.length);
+                allCharactersData = await charactersRes.json();
+                console.log("✓ Characters data received:", allCharactersData);
+
+                if (!allCharactersData || !Array.isArray(allCharactersData)) {
+                    console.error("Invalid character data format:", allCharactersData);
+                    throw new Error("Invalid character data received - not an array");
+                }
+
+                console.log("✓ Characters loaded:", allCharactersData.length);
                 renderLists();
 
             } catch (err) {
-                console.error("Critical Refresh failure:", err);
+                console.error("=== CRITICAL ERROR ===");
+                console.error("Error type:", err.name);
+                console.error("Error message:", err.message);
+                console.error("Full error:", err);
+
                 document.getElementById('my-characters-grid').innerHTML =
-                    `<p style="color: #ff4444;">Connection Error. Please check if the server is running.</p>`;
+                    `<p style="color: #ff4444; grid-column: 1/-1; text-align: center;">
+                        Connection Error: ${err.message}<br><br>
+                        Check console (F12) for details.<br>
+                        Is your server running at ${BASE_URL}?
+                    </p>`;
                 document.getElementById('all-characters-grid').innerHTML =
-                    `<p style="color: #ff4444;">Could not load library.</p>`;
+                    `<p style="color: #ff4444; grid-column: 1/-1; text-align: center;">
+                        Could not load library.<br>
+                        ${err.message}
+                    </p>`;
             }
         }
 
@@ -188,8 +247,28 @@
             }
 
             if (confirm(`Unlock this character for ${cost} points?`)) {
-                const result = await unlockCharacter(id);
-                if (result) await refreshData();
+                try {
+                    const response = await fetch(`${BASE_URL}/characters/unlock`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            user_id: currentUser.user_id,
+                            character_id: id
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok && result.success) {
+                        alert('Character unlocked!');
+                        await refreshData();
+                    } else {
+                        alert(result.message || 'Failed to unlock character');
+                    }
+                } catch (error) {
+                    console.error('Unlock error:', error);
+                    alert('Error unlocking character. Check console for details.');
+                }
             }
         }
 
@@ -198,8 +277,30 @@
                 return alert("You need 50 points to level up!");
             }
 
-            const result = await upgradeCharacterAPI(currentUser.user_id, id);
-            if (result) await refreshData();
+            if (confirm('Upgrade this character for 50 points?')) {
+                try {
+                    const response = await fetch(`${BASE_URL}/characters/upgrade`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            user_id: currentUser.user_id,
+                            character_id: id
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok && result.success) {
+                        alert('Character upgraded!');
+                        await refreshData();
+                    } else {
+                        alert(result.message || 'Failed to upgrade character');
+                    }
+                } catch (error) {
+                    console.error('Upgrade error:', error);
+                    alert('Error upgrading character. Check console for details.');
+                }
+            }
         }
 
         function getImagePath(name, lvl) {
@@ -208,9 +309,38 @@
             return level === 1 ? `./imgs/${name}.png` : `./imgs/${name}(${level}).png`;
         }
 
-        function toggleMenu(e) {
-            e.stopPropagation();
-            document.getElementById('menuDropdown').classList.toggle('show');
+        function toggleMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('menuDropdown');
+            const hamburger = document.querySelector('.hamburger');
+
+            let overlay = document.querySelector('.menu-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.className = 'menu-overlay';
+                document.body.appendChild(overlay);
+                overlay.addEventListener('click', closeMenu);
+            }
+
+            if (menuOpen) {
+                closeMenu();
+            } else {
+                menu.classList.add('show');
+                hamburger.classList.add('active');
+                overlay.classList.add('show');
+                menuOpen = true;
+            }
+        }
+
+        function closeMenu() {
+            const menu = document.getElementById('menuDropdown');
+            const hamburger = document.querySelector('.hamburger');
+            const overlay = document.querySelector('.menu-overlay');
+
+            if (menu) menu.classList.remove('show');
+            if (hamburger) hamburger.classList.remove('active');
+            if (overlay) overlay.classList.remove('show');
+            menuOpen = false;
         }
 
         function openCharacterModal(id) {
@@ -244,18 +374,27 @@
             updateModal();
         }
 
-        function handleImageError(img) {
-            img.src = './imgs/placeholder.png'; 
-        }
-
         function logout() {
             localStorage.removeItem('user');
+            localStorage.removeItem('token');
             window.location.href = 'index.html';
         }
 
-        // Close menu if clicking outside
-        document.addEventListener('click', () => {
-            document.getElementById('menuDropdown').classList.remove('show');
+        // Close menu when clicking outside
+        document.addEventListener('click', function (event) {
+            const menu = document.getElementById('menuDropdown');
+            const hamburger = document.querySelector('.hamburger');
+
+            if (menuOpen && !menu.contains(event.target) && !hamburger.contains(event.target)) {
+                closeMenu();
+            }
+        });
+
+        // Close menu when pressing Escape key
+        document.addEventListener('keydown', function (event) {
+            if (menuOpen && event.key === 'Escape') {
+                closeMenu();
+            }
         });
 
         window.addEventListener('DOMContentLoaded', init);
