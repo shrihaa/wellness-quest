@@ -209,7 +209,7 @@
                         <h3 class="character-name">${char.character_name}</h3>
                         <p class="lvl-tag">LVL ${char.character_level || 1}</p>
                         ${char.character_level < 3 ?
-                    `<button class="action-btn upgrade" onclick="handleUpgrade(${char.character_id})">UPGRADE (50pts)</button>` :
+                    `<button class="action-btn upgrade" onclick="upgradeButtonClicked(${char.character_id}, ${char.points_needed})">UPGRADE (50pts)</button>` :
                     `<p class="max-msg">MAX LEVEL</p>`}
                     </div>
                 </div>
@@ -234,82 +234,137 @@
                         <h3 class="character-name">${char.character_name}</h3>
                         ${isOwned ?
                         '<p class="status-msg" style="color: #00ff00; font-size: 10px;">COLLECTED</p>' :
-                        `<button class="action-btn unlock" onclick="handleUnlock(${char.character_id}, ${char.points_needed})">
+                        `<button class="action-btn unlock" onclick="unlockButtonClicked(${char.character_id}, ${char.points_needed})">
                                 UNLOCK (${char.points_needed} pts)
                              </button>`
                     }
                     </div>
                 </div>
-            `} 
+            `}
             ).join('');
         }
 
-        async function handleUnlock(id, cost) {
-            if (userPoints < cost) {
-                //return alert("Not enough points! Go complete some challenges.");
+        function unlockButtonClicked(characterId, pointsNeeded) {
+            event.stopPropagation();
+            // 1. Check points locally first
+            if (userPoints < pointsNeeded) {
                 popup.show({
                     type: 'warning',
                     title: 'Insufficient Points',
-                    description: `You need ${cost} points to unlock this character. Complete more challenges to earn points!`,
-                    animation: 'warning',
+                    description: `You need ${pointsNeeded} points to unlock this character. Complete more challenges to earn points!`,
+                    animation: 'points',
                     buttons: [{ text: 'OK', style: 'primary' }]
                 });
+                return; // CRITICAL: Stop the function here so the fetch doesn't run!
             }
+            popup.confirm('Unlock Character',
+                'Are you sure you want to unlock this character?',
+                () => {
+                    console.log('User confirmed unlock');
+                    handleUnlock(characterId, pointsNeeded);
+                });
+        }
 
-            if (confirm(`Unlock this character for ${cost} points?`)) {
-                try {
-                    const response = await fetch(`${BASE_URL}/characters/unlock`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            user_id: currentUser.user_id,
-                            character_id: id
-                        })
-                    });
+        async function handleUnlock(id, cost) {
 
-                    const result = await response.json();
-
-                    if (response.ok && result.success) {
-                        alert('Character unlocked!');
-                        await refreshData();
-                    } else {
-                        alert(result.message || 'Failed to unlock character');
-                    }
-                } catch (error) {
-                    console.error('Unlock error:', error);
-                    alert('Error unlocking character. Check console for details.');
+            try {
+                // 2. Double check that currentUser exists
+                if (!currentUser || !currentUser.user_id) {
+                    console.error("No user logged in.");
+                    return alert("You must be logged in to unlock characters.");
                 }
+
+                const response = await fetch(`${BASE_URL}/characters/unlock`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: currentUser.user_id,
+                        character_id: id
+                    })
+                });
+
+                const result = await response.json();
+
+                // 3. Handle non-OK responses (like your 400 error)
+                if (!response.ok) {
+                    console.error('Server rejected the request:', result);
+                    alert(`Unlock failed: ${result.message || 'Unknown error'}`);
+                    return;
+                }
+
+                // 4. Success logic
+                if (result.success) {
+                    popup.show({
+                        type: 'success',
+                        title: 'Character Unlocked!',
+                        description: `You've unlocked ${result.character_name}!`,
+                        animation: 'unlocked',
+                        buttons: [{ text: 'OK', style: 'primary' }]
+                    });
+                    await refreshData();
+                }
+            } catch (error) {
+                console.error('Network or Parsing error:', error);
+                alert('Could not connect to the server.');
             }
+        }
+        async function upgradeButtonClicked(characterId, pointsNeeded) {
+            event.stopPropagation();
+            if (userPoints < 50) {
+                console.log('Not enough points to upgrade');
+                popup.show({
+                    type: 'warning',
+                    title: 'Insufficient Points',
+                    description: `You need 50 points to upgrade this character. Complete more challenges to earn points!`,
+                    animation: 'points',
+                    buttons: [{ text: 'OK', style: 'primary' }]
+                });
+                return; // Add return here to stop execution
+            }
+            popup.confirm('Upgrade Character',
+                'Are you sure you want to upgrade this character?',
+                () => {
+                    console.log('User confirmed upgrade');
+                    handleUpgrade(characterId);
+                });
         }
 
         async function handleUpgrade(id) {
-            if (userPoints < 50) {
-                return alert("You need 50 points to level up!");
-            }
+            console.log(userPoints);
 
-            if (confirm('Upgrade this character for 50 points?')) {
-                try {
-                    const response = await fetch(`${BASE_URL}/characters/upgrade`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            user_id: currentUser.user_id,
-                            character_id: id
-                        })
+            // Get character info BEFORE upgrading
+            const character = allCharactersData.find(c => c.character_id === id);
+            const currentLevel = character.character_level || 1;
+            const newLevel = currentLevel + 1;
+
+            //if (confirm('Upgrade this character for 50 points?')) {
+            try {
+                const response = await fetch(`${BASE_URL}/characters/upgrade`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: currentUser.user_id,
+                        character_id: id
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    popup.show({
+                        type: 'success',
+                        title: 'Character Upgraded!',
+                        description: `You've upgraded ${character.character_name} to level ${newLevel}!`,
+                        animation: 'upgraded',
+                        buttons: [{ text: 'OK', style: 'primary' }]
                     });
-
-                    const result = await response.json();
-
-                    if (response.ok && result.success) {
-                        alert('Character upgraded!');
-                        await refreshData();
-                    } else {
-                        alert(result.message || 'Failed to upgrade character');
-                    }
-                } catch (error) {
-                    console.error('Upgrade error:', error);
-                    alert('Error upgrading character. Check console for details.');
+                    await refreshData();
+                } else {
+                    alert(result.message || 'Failed to upgrade character');
                 }
+            } catch (error) {
+                console.error('Upgrade error:', error);
+                alert('Error upgrading character. Check console for details.');
             }
         }
 

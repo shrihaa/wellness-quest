@@ -341,58 +341,68 @@
         // Logout functionality
         document.getElementById('logoutBtn').addEventListener('click', (e) => {
             e.preventDefault();
-
-            if (confirm('Are you sure you want to log out?')) {
-                localStorage.removeItem('token');
-                localStorage.removeItem('user');
-                window.location.href = 'index.html';
-            }
-        });
-
-        // Delete account functionality
-        document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
-            const user = JSON.parse(localStorage.getItem('user'));
-
-            if (!user || !user.user_id) {
-                alert('No user logged in');
-                return;
-            }
-
-            // Double confirmation for account deletion
-            if (!confirm('WARNING: Are you sure you want to delete your account?\n\nThis will permanently delete:\n- Your account\n- All your challenges\n- All your progress\n\nThis action CANNOT be undone!')) {
-                return;
-            }
-
-            // Second confirmation
-            if (!confirm('Are you ABSOLUTELY sure? This is your last chance to cancel!')) {
-                return;
-            }
-
-            try {
-                const response = await fetch(`${API_BASE_URL}/users/${user.user_id}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                });
-
-                if (response.status === 204) {
-                    alert('Account deleted successfully. You will be redirected to the login page.');
-                    // Clear localStorage and redirect to login
+            popup.confirm('Logout',
+                'Are you sure you want to log out?',
+                () => {
+                    console.log('User confirmed logout');
                     localStorage.removeItem('token');
                     localStorage.removeItem('user');
                     window.location.href = 'index.html';
-                } else if (response.status === 404) {
-                    alert('User not found.');
-                } else {
-                    alert('Failed to delete account. Please try again.');
-                }
-            } catch (error) {
-                console.error('Error deleting account:', error);
-                alert('Network error. Please check your connection and try again.');
-            }
+                });
+            // if (confirm('Are you sure you want to log out?')) {
+            //     localStorage.removeItem('token');
+            //     localStorage.removeItem('user');
+            //     window.location.href = 'index.html';
+            // }
         });
 
+        document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
+                const user = JSON.parse(localStorage.getItem('user'));
+
+                if (!user || !user.user_id) {
+                    alert('No user logged in');
+                    return;
+                }
+
+                // First confirmation for account deletion
+                popup.confirm('Delete Account',
+                    'Are you sure you want to delete your account?\n\nThis will permanently delete:\n- Your account\n- All your challenges\n- All your progress\n\nThis action CANNOT be undone!',
+                    () => {
+                        console.log('User confirmed first warning');
+
+                        // Second confirmation
+                        popup.confirm('Final Warning',
+                            'Are you ABSOLUTELY sure you want to delete your account?\n\nThis action CANNOT be undone!',
+                            async () => {
+                                console.log('User confirmed account deletion');
+
+                                try {
+                                    const response = await fetch(`${API_BASE_URL}/users/${user.user_id}`, {
+                                        method: 'DELETE',
+                                        headers: {
+                                            'Content-Type': 'application/json'
+                                        }
+                                    });
+
+                                    if (response.status === 204) {
+                                        alert('Account deleted successfully. You will be redirected to the login page.');
+                                        // Clear localStorage and redirect to login
+                                        localStorage.removeItem('token');
+                                        localStorage.removeItem('user');
+                                        window.location.href = 'index.html';
+                                    } else if (response.status === 404) {
+                                        alert('User not found.');
+                                    } else {
+                                        alert('Failed to delete account. Please try again.');
+                                    }
+                                } catch (error) {
+                                    console.error('Error deleting account:', error);
+                                    alert('Network error. Please check your connection and try again.');
+                                }
+                            });
+                    });
+            });
+            
         // Menu toggle functionality
         let menuOpen = false;
 
@@ -445,6 +455,10 @@
             }
         });
     </script>
+    <!-- Lottie Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <!-- Popup Script -->
+    <script src="./js/popup.js"></script>
 
 </body>
 

@@ -92,10 +92,10 @@ class GamePopup {
             button.className = `popup-btn popup-btn-${btn.style || 'primary'}`;
             button.textContent = btn.text;
             button.addEventListener('click', () => {
+                this.close();
                 if (btn.onClick) {
                     btn.onClick();
                 }
-                this.close();
             });
             buttonsEl.appendChild(button);
         });
@@ -126,12 +126,12 @@ class GamePopup {
             success: '../animations/success.json',
             error: '../animations/error.json',
             warning: '../animations/confirm.json',
+            points: '../animations/needmorepoints.json',
             deleted: '../animations/delete.json',
-            info: 'https://lottie.host/4e3c3e3e-3e3e-3e3e-3e3e-3e3e3e3e3e3e/PqXz9Bx7Qy.json',
-            trophy: 'https://lottie.host/647c79bd-efe4-44b0-8b2d-7c5e3f9d8f3a/P3fDg2Kj9M.json',
-            star: 'https://lottie.host/2f7c8e9d-4f5a-4b6c-7d8e-9f0a1b2c3d4e/hXy8Kj9Lm2.json',
-            coin: 'https://lottie.host/8a9b0c1d-2e3f-4a5b-6c7d-8e9f0a1b2c3d/wRt5Yx6Zv7.json',
+            deleteaccount: '../animations/warning.json',
             confetti: '../animations/confetti.json',
+            unlocked: '../animations/unlocked.json',
+            upgraded: '../animations/upgraded.json',
             welcome: '../animations/welcome.json'
         };
 
@@ -160,12 +160,11 @@ class GamePopup {
         document.body.style.overflow = '';
 
         // Destroy animation after transition
-        setTimeout(() => {
+        
             if (this.lottieInstance) {
                 this.lottieInstance.destroy();
                 this.lottieInstance = null;
             }
-        }, 300);
     }
 
     /**
@@ -244,7 +243,7 @@ class GamePopup {
             type: 'warning',
             title: title,
             description: description,
-            animation: 'warning',
+            animation: 'deleteaccount',
             buttons: [
                 {
                     text: 'Cancel',
