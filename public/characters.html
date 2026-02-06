@@ -20,7 +20,7 @@
             <span class="bar"></span>
         </button>
         <nav class="menu-dropdown" id="menuDropdown">
-            <a href="characters.html" class="menu-item">DASHBOARD</a>
+            <a href="characters.html" class="menu-item">CHARACTERS</a>
             <a href="challenges.html" class="menu-item">CHALLENGES</a>
             <a href="profile.html" class="menu-item">PROFILE</a>
         </nav>
@@ -34,17 +34,6 @@
             </div>
         </div>
 
-        <!-- NEW LEADERBOARD SECTION -->
-        <div class="leaderboard-section">
-            <h2 class="leaderboard-title">🏆 TOP PLAYERS 🏆</h2>
-            <div class="leaderboard-content" id="leaderboard-list">
-                <p class="loading-text">Loading leaderboard...</p>
-            </div>
-            <div class="user-rank-banner" id="user-rank-banner">
-                <p>YOUR RANK: <span id="user-rank">-</span></p>
-            </div>
-        </div>
-    
         <section class="characters-section">
             <h2 class="section-title">MY COLLECTION</h2>
             <div class="characters-grid" id="my-characters-grid">
@@ -113,57 +102,6 @@
             currentUser = null;
         }
 
-        async function fetchLeaderboard() {
-                try {
-                    const response = await fetch(`${BASE_URL}/users/leaderboard`);
-                    if (!response.ok) {
-                        throw new Error('Failed to fetch leaderboard');
-                    }
-                    const topUsers = await response.json();
-                    renderLeaderboard(topUsers);
-                } catch (error) {
-                    console.error('Leaderboard error:', error);
-                    document.getElementById('leaderboard-list').innerHTML =
-                        '<p style="color: #ff4444;">Could not load leaderboard</p>';
-                }
-            }
-
-            async function fetchUserRank() {
-                try {
-                    const response = await fetch(`${BASE_URL}/users/${currentUser.user_id}/rank`);
-                    if (!response.ok) {
-                        throw new Error('Failed to fetch rank');
-                    }
-                    const data = await response.json();
-                    document.getElementById('user-rank').textContent = `#${data.rank}`;
-                } catch (error) {
-                    console.error('Rank error:', error);
-                    document.getElementById('user-rank').textContent = '-';
-                }
-            }
-
-            function renderLeaderboard(users) {
-                const leaderboardDiv = document.getElementById('leaderboard-list');
-
-                if (users.length === 0) {
-                    leaderboardDiv.innerHTML = '<p style="color: #888;">No players yet. Be the first!</p>';
-                    return;
-                }
-
-                const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
-
-                leaderboardDiv.innerHTML = users.map((user, index) => {
-                    const isCurrentUser = user.user_id === currentUser.user_id;
-                    return `
-            <div class="leaderboard-entry ${isCurrentUser ? 'current-user' : ''}">
-                <span class="rank-medal">${medals[index]}</span>
-                <span class="player-name">${user.username}</span>
-                <span class="player-points">${user.points} pts</span>
-            </div>
-        `;
-                }).join('');
-            }
-
         async function init() {
             // Check if user exists
             if (!currentUser || !currentUser.user_id) {
@@ -206,12 +144,7 @@
                     console.warn("Could not fetch latest points, using 0.", pErr);
                 }
 
-                // 2. Fetch Leaderboard and Rank
-                await fetchLeaderboard();
-                await fetchUserRank();
-
-
-                // 3. Fetch Characters - Direct API call
+                // 2. Fetch Characters - Direct API call
                 console.log("Fetching characters from:", `${BASE_URL}/characters/user/${currentUser.user_id}`);
 
                 const charactersRes = await fetch(`${BASE_URL}/characters/user/${currentUser.user_id}`);
@@ -307,12 +240,20 @@
                     }
                     </div>
                 </div>
-            `}).join('');
+            `} 
+            ).join('');
         }
 
         async function handleUnlock(id, cost) {
             if (userPoints < cost) {
-                return alert("Not enough points! Go complete some challenges.");
+                //return alert("Not enough points! Go complete some challenges.");
+                popup.show({
+                    type: 'warning',
+                    title: 'Insufficient Points',
+                    description: `You need ${cost} points to unlock this character. Complete more challenges to earn points!`,
+                    animation: 'warning',
+                    buttons: [{ text: 'OK', style: 'primary' }]
+                });
             }
 
             if (confirm(`Unlock this character for ${cost} points?`)) {
@@ -468,10 +409,10 @@
 
         window.addEventListener('DOMContentLoaded', init);
     </script>
-        <!-- Lottie Library -->
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
-        <!-- Popup Script -->
-        <script src="./js/popup.js"></script>
+    <!-- Lottie Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <!-- Popup Script -->
+    <script src="./js/popup.js"></script>
 </body>
 
 </html>

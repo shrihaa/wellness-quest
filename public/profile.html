@@ -21,7 +21,7 @@
             <span class="bar"></span>
         </button>
         <nav class="menu-dropdown" id="menuDropdown">
-            <a href="characters.html" class="menu-item">DASHBOARD</a>
+            <a href="characters.html" class="menu-item">CHARACTERS</a>
             <a href="challenges.html" class="menu-item">CHALLENGES</a>
             <a href="profile.html" class="menu-item">PROFILE</a>
         </nav>
@@ -72,6 +72,17 @@
             </div>
         </div>
 
+        <!-- LEADERBOARD SECTION -->
+        <div class="leaderboard-section">
+            <h2 class="leaderboard-title">🏆 TOP PLAYERS 🏆</h2>
+            <div class="leaderboard-content" id="leaderboard-list">
+                <p class="loading-text">Loading leaderboard...</p>
+            </div>
+            <div class="user-rank-banner" id="user-rank-banner">
+                <p>YOUR RANK: <span id="user-rank">-</span></p>
+            </div>
+        </div>
+
         <!-- Latest Completed Challenges Section -->
         <div class="card completions-card">
             <h2 class="card-title">RECENT COMPLETIONS</h2>
@@ -95,11 +106,25 @@
 
     <script>
         const API_BASE_URL = 'http://localhost:3000/api';
+        let currentUser = null;
+
+        // Safely parse user data from localStorage
+        try {
+            const userStr = localStorage.getItem('user');
+            if (userStr && userStr !== 'undefined') {
+                currentUser = JSON.parse(userStr);
+            }
+        } catch (e) {
+            console.error('Failed to parse user from localStorage:', e);
+            currentUser = null;
+        }
 
         // Load user data on page load
         window.addEventListener('DOMContentLoaded', () => {
             loadUserProfile();
             loadCompletedChallenges();
+            fetchLeaderboard();
+            fetchUserRank();
         });
 
         // Get top 5 latest completed challenges for a user
@@ -139,6 +164,61 @@
                 console.error('Error fetching completed challenges:', error);
                 throw error;
             }
+        }
+
+        async function fetchLeaderboard() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/leaderboard`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch leaderboard');
+                }
+                const topUsers = await response.json();
+                renderLeaderboard(topUsers);
+            } catch (error) {
+                console.error('Leaderboard error:', error);
+                document.getElementById('leaderboard-list').innerHTML =
+                    '<p style="color: #ff4444;">Could not load leaderboard</p>';
+            }
+        }
+
+        async function fetchUserRank() {
+            if (!currentUser || !currentUser.user_id) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/${currentUser.user_id}/rank`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch rank');
+                }
+                const data = await response.json();
+                document.getElementById('user-rank').textContent = `#${data.rank}`;
+            } catch (error) {
+                console.error('Rank error:', error);
+                document.getElementById('user-rank').textContent = '-';
+            }
+        }
+
+        function renderLeaderboard(users) {
+            const leaderboardDiv = document.getElementById('leaderboard-list');
+
+            if (users.length === 0) {
+                leaderboardDiv.innerHTML = '<p style="color: #888;">No players yet. Be the first!</p>';
+                return;
+            }
+
+            const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+
+            leaderboardDiv.innerHTML = users.map((user, index) => {
+                const isCurrentUser = currentUser && user.user_id === currentUser.user_id;
+                return `
+            <div class="leaderboard-entry ${isCurrentUser ? 'current-user' : ''}">
+                <span class="rank-medal">${medals[index]}</span>
+                <span class="player-name">${user.username}</span>
+                <span class="player-points">${user.points} pts</span>
+            </div>
+        `;
+            }).join('');
         }
 
         // Load and display completed challenges
