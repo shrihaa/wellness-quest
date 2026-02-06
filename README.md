@@ -1,5 +1,3 @@
-# Starter Repository for Assignment
-You are required to build your folder structures for your project.
 # Wellness Challenge Web Application - CA2
 
 ## 📌 Project Information
@@ -9,7 +7,7 @@ You are required to build your folder structures for your project.
 - **Semester**: 2025/2026 Semester 2
 
 ## 📝 Project Description
-A gamified wellness challenge web application that helps users build healthy habits through point-based rewards, leveling systems, achievement badges, and streak tracking. Users can create, complete, and review wellness challenges while tracking their progress through an interactive dashboard.
+A gamified wellness challenge web application that helps users build healthy habits through point-based rewards, unlocking characters, leaderboard and streak tracking. Users can create, delete and complete wellness challenges while tracking their progress through an interactive dashboard.
 
 ## ✨ Key Features
 
@@ -250,7 +248,4 @@ Password: NoPassword123!
 - Express.js Guide: https://expressjs.com/
 
 ## 👤 Author
-**[Your Name]**
-- Student ID: P2518312
-- Email: rsshriha.25@ichat.sp.edu.sg
-- GitHub: shrihaa
+**Ramasamy Shriha**
