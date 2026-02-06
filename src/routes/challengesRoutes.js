@@ -4,7 +4,7 @@ const challengeController = require('../controllers/wellnessChallengeController'
 const userCompletionController = require('../controllers/userCompletionController');
 const streakController = require('../controllers/userStreakController');
 
-// Challenge routes - CORRECTED FUNCTION NAMES
+// Challenge routes 
 router.post('/',
     challengeController.createWellnessChallenge,
     challengeController.getChallengeById
@@ -25,7 +25,7 @@ router.put('/:id',
     challengeController.getChallengeById
 );
 
-// Updated to include streak update
+//Include streak update
 router.post('/:id/complete',
     userCompletionController.createCompletion,
     userCompletionController.addPointsToUser,
@@ -36,5 +36,7 @@ router.post('/:id/complete',
 router.get('/:id/completions',
     userCompletionController.getUsersByChallengeId
 );
+
+router.delete('/wellness-challenges/:id', challengeController.deleteChallenge);
 
 module.exports = router;

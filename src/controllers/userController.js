@@ -222,6 +222,29 @@ module.exports.deleteUserById = (req, res, next) => {
     userModel.deleteUserById(data, callback);
 }
 
+module.exports.getUserCompletions = (req, res, next) => {
+    if (req.params.id == undefined) {
+        return res.status(400).json({ message: "Missing required fields" });
+    }
+
+    const data = {
+        user_id: req.params.id
+    };
+
+    const callback = (error, results, fields) => {
+        if (error) {
+            console.error("Error:", error);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+        else {
+            return res.status(200).json(results);
+        }
+    }
+
+    // Adjust model name to match your structure
+    userModel.getCompletionsByUserId(data, callback);
+}
+
 // Get top 5 users for leaderboard
 module.exports.getTopUsers = (req, res, next) => {
     const callback = (error, results, fields) => {
@@ -257,4 +280,25 @@ module.exports.getUserRank = (req, res, next) => {
     }
 
     userModel.getUserRank(data, callback);
+};
+
+// Get top 5 latest completed challenges by user
+module.exports.getLatestCompletions = (req, res, next) => {
+    if (req.params.id == undefined) {
+        return res.status(400).json({ message: "Missing required fields" });
+    }
+
+    const data = {
+        user_id: req.params.id
+    };
+
+    const callback = (error, results, fields) => {
+        if (error) {
+            console.error("Error:", error);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+        return res.status(200).json(results);
+    }
+
+    userModel.getLatestCompletionsByUserId(data, callback);
 };

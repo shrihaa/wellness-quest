@@ -3,20 +3,47 @@ const userStreakModel = require('../models/userStreakModel');
 // Helper function to get today's date in YYYY-MM-DD format
 const getTodayDate = () => {
     const today = new Date();
-    return today.toISOString().split('T')[0];
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
 };
 
 // Helper function to get yesterday's date
 const getYesterdayDate = () => {
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
-    return yesterday.toISOString().split('T')[0];
+    const year = yesterday.getFullYear();
+    const month = String(yesterday.getMonth() + 1).padStart(2, '0');
+    const day = String(yesterday.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
+// Helper to normalize date to YYYY-MM-DD format
+const normalizeDate = (date) => {
+    if (!date) return null;
+
+    // If it's already a string in YYYY-MM-DD format
+    if (typeof date === 'string' && date.match(/^\d{4}-\d{2}-\d{2}$/)) {
+        return date;
+    }
+
+    // If it's a Date object or string, convert it
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
 };
 
 // Update streak when a challenge is completed
 module.exports.updateStreakOnCompletion = (req, res, next) => {
     const userId = res.locals.user_id;
     const todayDate = getTodayDate();
+
+    console.log("=== STREAK UPDATE START ===");
+    console.log("User ID:", userId);
+    console.log("Today's date:", todayDate);
 
     // Get current streak data
     userStreakModel.getUserStreak({ user_id: userId }, (error, results) => {
@@ -36,30 +63,51 @@ module.exports.updateStreakOnCompletion = (req, res, next) => {
             current_streak = streakData.current_streak || 0;
             longest_streak = streakData.longest_streak || 0;
             last_completed_date = streakData.last_completed_date;
+
+            console.log("Raw streak data from DB:", streakData);
+            console.log("Raw last_completed_date:", last_completed_date);
+            console.log("Type of last_completed_date:", typeof last_completed_date);
+        } else {
+            console.log("No existing streak data found");
         }
 
-        // Convert last_completed_date to string if it exists
-        const lastCompletedStr = last_completed_date
-            ? (last_completed_date instanceof Date
-                ? last_completed_date.toISOString().split('T')[0]
-                : String(last_completed_date).split(' ')[0])
-            : null;
+        // Normalize the last completed date
+        const lastCompletedStr = normalizeDate(last_completed_date);
+
+        console.log("Last completed date (normalized):", lastCompletedStr);
+        console.log("Today's date:", todayDate);
+        console.log("Are they equal?", lastCompletedStr === todayDate);
 
         const yesterdayDate = getYesterdayDate();
+
+        // CRITICAL: Only update streak if this is the first completion today
+        if (lastCompletedStr === todayDate) {
+            // Already completed a challenge today - don't update streak
+            console.log("✓✓✓ Already completed challenge today - streak NOT updated ✓✓✓");
+            console.log("Current streak remains:", current_streak);
+            res.locals.current_streak = current_streak;
+            res.locals.longest_streak = longest_streak;
+            console.log("=== STREAK UPDATE END (no change) ===\n");
+            return next();
+        }
+
+        console.log(">>> First completion today - updating streak <<<");
 
         // Logic: Update streak based on last completion date
         if (lastCompletedStr === yesterdayDate) {
             // Last completed yesterday - increment streak
             current_streak += 1;
-        } else if (lastCompletedStr !== todayDate) {
+            console.log("Continuing streak from yesterday, new streak:", current_streak);
+        } else {
             // Last completed before yesterday or never - reset to 1
             current_streak = 1;
+            console.log("Starting new streak:", current_streak);
         }
-        // If lastCompletedStr === todayDate, don't update streak (already completed today)
 
         // Update longest streak if current exceeds it
         if (current_streak > longest_streak) {
             longest_streak = current_streak;
+            console.log("New longest streak:", longest_streak);
         }
 
         // Upsert the streak data
@@ -70,15 +118,18 @@ module.exports.updateStreakOnCompletion = (req, res, next) => {
             last_completed_date: todayDate
         };
 
+        console.log("Saving streak data:", streakData);
+
         userStreakModel.upsertUserStreak(streakData, (error, results) => {
             if (error) {
                 console.error("Error updating streak:", error);
             } else {
-                console.log("Streak updated successfully");
+                console.log("✓ Streak updated successfully");
                 // Add streak data to response locals
                 res.locals.current_streak = current_streak;
                 res.locals.longest_streak = longest_streak;
             }
+            console.log("=== STREAK UPDATE END ===\n");
             // Continue to next middleware
             next();
         });
@@ -121,10 +172,8 @@ module.exports.checkStreakOnLogin = (req, res, next) => {
             return next();
         }
 
-        // Convert date to string
-        const lastCompletedStr = last_completed_date instanceof Date
-            ? last_completed_date.toISOString().split('T')[0]
-            : String(last_completed_date).split(' ')[0];
+        // Normalize date
+        const lastCompletedStr = normalizeDate(last_completed_date);
 
         // If last completion was before yesterday, reset current streak
         if (lastCompletedStr < yesterdayDate) {

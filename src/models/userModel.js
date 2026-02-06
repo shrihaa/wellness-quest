@@ -91,6 +91,15 @@ module.exports.deleteUserById = (data, callback) => {
     pool.query(SQLSTATEMENT, VALUES, callback);
 };
 
+module.exports.getCompletionsByUserId = (data, callback) => {
+    const SQLSTATEMENT = `
+        SELECT * FROM usercompletion
+        WHERE user_id = ?
+    `;
+    const VALUES = [data.user_id];
+    pool.query(SQLSTATEMENT, VALUES, callback);
+}
+
 // Get top 5 users by points (for leaderboard)
 module.exports.getTopUsers = (callback) => {
     const SQLSTATEMENT = `
@@ -113,6 +122,27 @@ module.exports.getUserRank = (data, callback) => {
         )
     `;
 
+    const VALUES = [data.user_id];
+    pool.query(SQLSTATEMENT, VALUES, callback);
+};
+
+// Get top 5 latest completed challenges by user
+module.exports.getLatestCompletionsByUserId = (data, callback) => {
+    const SQLSTATEMENT = `
+        SELECT
+            c.completion_id,
+            c.challenge_id,
+            c.user_id,
+            c.details,
+            c.completion_date,
+            wc.description,
+            wc.points
+        FROM usercompletion c
+        INNER JOIN wellnesschallenge wc ON c.challenge_id = wc.challenge_id
+        WHERE c.user_id = ?
+        ORDER BY c.completion_date DESC
+        LIMIT 5
+    `;
     const VALUES = [data.user_id];
     pool.query(SQLSTATEMENT, VALUES, callback);
 };

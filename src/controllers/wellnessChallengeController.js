@@ -223,3 +223,32 @@ module.exports.updatePoints = (req, res, next) => {
     wellnessChallengeModel.updatePoints(data, callback);
     //call function in the model to execute the sql queries
 }
+
+// Function to delete a challenge
+module.exports.deleteChallenge = (req, res, next) => {
+    if (req.params.id == undefined) {
+        return res.status(400).json({ message: "Missing required fields" });
+    }
+
+    const data = {
+        challenge_id: req.params.id
+    };
+
+    const callback = (error, results, fields) => {
+        if (error) {
+            console.error("Error:", error);
+            return res.status(500).json({ message: "Internal Server Error" });
+        }
+        else if (results.affectedRows == 0) {
+            return res.status(404).json({ message: "Challenge not found" });
+        }
+        else {
+            return res.status(200).json({
+                message: "Challenge deleted successfully",
+                challenge_id: data.challenge_id
+            });
+        }
+    }
+
+    wellnessChallengeModel.deleteChallengeById(data, callback);
+}

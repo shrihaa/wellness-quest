@@ -9,7 +9,7 @@ async function deleteChallenge(challengeId) {
 
         console.log('Attempting to delete challenge:', challengeId);
 
-        const response = await fetch(`${API_BASE_URL}/wellness-challenges/${challengeId}`, {
+        const response = await fetch(`${API_BASE_URL}/challenges/${challengeId}`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json'

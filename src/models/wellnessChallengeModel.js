@@ -52,3 +52,13 @@ module.exports.putChallengeById = (data, callback) => {
     const VALUES = [data.description, data.points, data.challenge_id];
     pool.query(SQLSTATEMENT, VALUES, callback);
 }
+
+// Delete a challenge by its challenge id
+module.exports.deleteChallengeById = (data, callback) => {
+    const SQLSTATEMENT = `
+        DELETE FROM wellnesschallenge
+        WHERE challenge_id = ?
+    `;
+    const VALUES = [data.challenge_id];
+    pool.query(SQLSTATEMENT, VALUES, callback);
+}
