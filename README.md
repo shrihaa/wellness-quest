@@ -89,8 +89,10 @@ DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=your_password
 DB_NAME=wellness_challenge
-JWT_SECRET=your_secret_key_here
 PORT=3000
+JWT_SECRET_KEY=your_secret_key
+JWT_EXPIRES_IN=15m
+JWT_ALGORITHM=HS256
 ```
 
 ### Step 5: Start the Server
@@ -122,7 +124,8 @@ BED-CA2-P2518312-SHRIHAA/
 │   │   └── streak-banner.css
 │   ├── imgs/
 │   ├── js/
-│   │   ├── characterAPI.js
+│   │   ├── challenges.js
+│   │   ├── characters.js
 │   │   ├── completeChallenge.js
 │   │   ├── createChallenge.js
 │   │   ├── deleteChallenge.js
@@ -130,8 +133,12 @@ BED-CA2-P2518312-SHRIHAA/
 │   │   ├── getAllChallenges.js
 │   │   ├── getCompletedChallenges.js
 │   │   ├── getUserPoints.js
+│   │   ├── login.js
+│   │   ├── menu.js
 │   │   ├── popup.js
-│   │   └── submitCompletion.js
+│   │   ├── profile.js
+│   │   ├── signup.js
+│   │   ├── submitCompletion.js
 │   ├── challenges.html
 │   ├── characters.html
 │   ├── index.html

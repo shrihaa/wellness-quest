@@ -42,3 +42,44 @@ async function completeChallenge(challengeId, note = '') {
         throw error;
     }
 }
+
+// Submit completion
+async function submitCompletion(event) {
+    event.preventDefault();
+
+    const note = document.getElementById('popupNote').value.trim();
+    const challenge = allChallenges.find(c => c.challenge_id === currentChallengeId);
+    console.log(note);
+    console.log(challenge);
+
+    if (challenge) {
+        try {
+            const result = await completeChallenge(currentChallengeId, note);
+            console.log('Challenge completion result:', result);
+
+            const pointsEarned = result.points_earned || challenge.points;
+            const totalPoints = result.total_points;
+
+            closePopup();
+
+            popup.show({
+                type: 'success',
+                title: 'Challenge Completed!',
+                description: `Hooray! You earned ${pointsEarned} points!`,
+                animation: 'confetti'
+            }
+            );
+
+            // Reload ALL data from database
+            const updatedChallenges = await getAllChallenges();
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            allChallenges = removeDuplicateChallenges(updatedChallenges);
+            myChallenges = allChallenges.filter(c => c.creator_id === user.user_id);
+            displayChallenges();
+        } catch (error) {
+            alert('Failed to complete challenge. Please try again.');
+            console.error(error);
+        }
+    }
+}
