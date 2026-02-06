@@ -184,9 +184,8 @@ BED-CA2-P2518312-SHRIHAA/
 
 ### Users
 - `GET /api/users/:id` - Get user details
-- `GET /api/users/:id/level` - Get user level information
-- `GET /api/users/:id/badges` - Get user badges
 - `GET /api/users/:id/streak` - Get user streak data
+- `GET /api/users/leaderboard` - Get top users
 - `GET /api/users/:id/completions` - Get user completions
 
 ### Challenges
@@ -196,11 +195,10 @@ BED-CA2-P2518312-SHRIHAA/
 - `PUT /api/challenges/:id` - Update challenge
 - `POST /api/challenges/:id/complete` - Complete a challenge
 
-### Reviews
-- `GET /api/challenges/:id/reviews` - Get all reviews for challenge
-- `POST /api/challenges/:id/reviews` - Create review
-- `PUT /api/reviews/:id` - Update review
-- `DELETE /api/reviews/:id` - Delete review
+### Characters
+- `GET /api/users/:userId` - Get users' characters
+- `POST /api/users/unlock` - Unlock characters
+- `POST /api/users/upgrade` - Upgrade characters
 
 ## 🎮 Usage Guide
 
@@ -209,85 +207,41 @@ BED-CA2-P2518312-SHRIHAA/
 2. Login with your credentials
 3. Browse available challenges
 4. Complete challenges to earn points
-5. Track your progress on the dashboard
+5. Redeem characters using points
+6. Main a streak
+7. Compete with others in the leaderboard
 
 ### Creating Challenges
 1. Navigate to "Challenges" page
 2. Click "Create Challenge" button
 3. Enter description and points reward
-4. Submit to make it available to all users
+4. Submit to make it create a challenge
 
 ### Completing Challenges
 1. Find a challenge you want to complete
 2. Click "Complete" button
-3. Optionally add completion details
+3. Optionally add completion details & click submit
 4. Points are automatically awarded
 
-### Writing Reviews
-1. Go to challenge details page
-2. Select star rating (1-5 stars)
-3. Write your review comment
-4. Submit review
-5. Edit or delete your own reviews anytime
+### Unlocking & Upgrading Characters
+1. Navigate to characters page
+2. Click "Unlock" button
+3. Submit confirmation
+4. Points are automatically deducted
+5. Click "Upgrade" button
+4. Submit confirmation
+5. Points are automatically deducted
 
-## 🎯 Gamification System Explained
-
-### Levels
-Users progress through levels based on points:
-- **Beginner**: 0-99 points
-- **Intermediate**: 100-299 points
-- **Expert**: 300-599 points
-- **Master**: 600+ points
-
-### Badges
-Earned for completing specific achievements:
-- First Challenge Badge
-- Sleep Master (5 sleep challenges)
-- Social Butterfly (10 social challenges)
-- Consistency King (30-day streak)
-
-### Streaks
-- Track consecutive days of completing at least one challenge
-- Current streak and longest streak displayed
-- Encourages daily engagement
-
-## 🧪 Testing
-
-### Manual Testing
-1. Test user registration and login
-2. Create and complete challenges
-3. Test review CRUD operations
-4. Verify gamification updates (levels, badges, streaks)
-5. Test error handling
-
-### Test Accounts
+### Test Account
 ```
-Username: testuser1
-Password: test123
-
-Username: testuser2
-Password: test456
+Username: system
+Password: NoPassword123!
 ```
-
-## 🐛 Known Issues & Limitations
-- Streak calculation requires server-side cron job for production
-- Badge awarding is manual (could be automated with triggers)
-- No password reset functionality
-- No profile picture upload
-
-## 🚀 Future Enhancements
-- Social features (follow users, share challenges)
-- Leaderboard system
-- Challenge categories and filtering
-- Mobile app version
-- Email notifications
-- Password reset via email
 
 ## 📹 Video Demo
-[YouTube Link - Unlisted Video]
-- Demonstrates all core features
-- Shows gamification in action
-- Reviews system walkthrough
+- Unregistered users: https://youtu.be/Ghtsc7bN4ao
+- Login users: https://youtu.be/gYmNk51Zyfs
+- Complex feature: https://youtu.be/nPhn3QciWF4 
 
 ## 📚 References
 - JWT Authentication: https://jwt.io/
@@ -297,17 +251,6 @@ Password: test456
 
 ## 👤 Author
 **[Your Name]**
-- Student ID: PYYYYYY
-- Email: [your.email@domain.com]
-- GitHub: [your-github-username]
-
-## 📄 License
-This project is for educational purposes as part of the Backend Web Development module.
-
----
-
-## 🎓 Academic Integrity Declaration
-I declare that this assignment is my own work and that all sources used have been acknowledged. I have not copied from any other student's work or allowed others to copy my work.
-
-**Date**: [Submission Date]  
-**Signature**: [Your Name]
+- Student ID: P2518312
+- Email: rsshriha.25@ichat.sp.edu.sg
+- GitHub: shrihaa
