@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Wellness Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+            position: relative;
+        }
+
+        /* Animated background elements */
+        .bg-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 20s infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            background: #ffd700;
+            top: 10%;
+            left: 10%;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            background: #00d4ff;
+            top: 70%;
+            left: 80%;
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+            animation-delay: 5s;
+        }
+
+        .shape:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            background: #ffd700;
+            top: 40%;
+            left: 5%;
+            clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+            animation-delay: 10s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            25% {
+                transform: translate(20px, 20px) rotate(90deg);
+            }
+
+            50% {
+                transform: translate(0, 40px) rotate(180deg);
+            }
+
+            75% {
+                transform: translate(-20px, 20px) rotate(270deg);
+            }
+        }
+
+        .onboarding-container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(26, 26, 46, 0.9);
+            border: 4px solid #ffd700;
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.3),
+                inset 0 0 40px rgba(0, 212, 255, 0.1);
+            position: relative;
+            z-index: 1;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 40px rgba(255, 215, 0, 0.3),
+                    inset 0 0 40px rgba(0, 212, 255, 0.1);
+            }
+
+            to {
+                box-shadow: 0 0 60px rgba(255, 215, 0, 0.5),
+                    inset 0 0 60px rgba(0, 212, 255, 0.2);
+            }
+        }
+
+        /* Decorative corners */
+        .corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #00d4ff;
+        }
+
+        .corner-tl {
+            top: -10px;
+            left: -10px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-tr {
+            top: -10px;
+            right: -10px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner-bl {
+            bottom: -10px;
+            left: -10px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner-br {
+            bottom: -10px;
+            right: -10px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            color: #ffd700;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 #00d4ff,
+                6px 6px 0 rgba(0, 0, 0, 0.5);
+            line-height: 1.6;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            color: #00d4ff;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .steps-container {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease forwards;
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .step:hover {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .step:nth-child(1) {
+            animation-delay: 0.2s;
+        }
+
+        .step:nth-child(2) {
+            animation-delay: 0.4s;
+        }
+
+        .step:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        .step:nth-child(4) {
+            animation-delay: 0.8s;
+        }
+
+        .step:nth-child(5) {
+            animation-delay: 1s;
+        }
+
+        .step:nth-child(6) {
+            animation-delay: 1.2s;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: #0a0a0a;
+            border: 3px solid #ffd700;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffd700;
+            font-size: 20px;
+            font-weight: bold;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .step-content {
+            margin-left: 25px;
+            flex: 1;
+        }
+
+        .step-title {
+            font-size: 14px;
+            color: #ffd700;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .step-description {
+            color: #00d4ff;
+            font-size: 10px;
+            line-height: 1.8;
+        }
+
+        .step-icon {
+            font-size: 2.5rem;
+            margin-left: auto;
+            padding-left: 20px;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+        }
+
+        .connector {
+            position: absolute;
+            left: 50px;
+            top: 80px;
+            width: 3px;
+            height: calc(100% - 140px);
+            background: linear-gradient(180deg, #ffd700 0%, #00d4ff 100%);
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .cta-section {
+            margin-top: 50px;
+            text-align: center;
+            padding-top: 30px;
+            border-top: 2px dashed #333;
+        }
+
+        .cta-button {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 14px;
+            background: #00d4ff;
+            color: #0a0a0a;
+            border: 3px solid #00d4ff;
+            padding: 15px 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 0 #0088aa;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .cta-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .cta-button:hover {
+            background: #33e0ff;
+            box-shadow: 0 5px 0 #0088aa, 0 0 20px rgba(0, 212, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .cta-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #0088aa;
+        }
+
+        .arrow {
+            display: inline-block;
+            margin-left: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .cta-button:hover .arrow {
+            transform: translateX(5px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .onboarding-container {
+                padding: 40px 25px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .header p {
+                font-size: 10px;
+            }
+
+            .step {
+                flex-wrap: wrap;
+                padding: 15px;
+            }
+
+            .step-icon {
+                margin-left: 0;
+                margin-top: 15px;
+                padding-left: 0;
+                width: 100%;
+                text-align: center;
+                font-size: 2rem;
+            }
+
+            .step-number {
+                width: 50px;
+                height: 50px;
+                font-size: 16px;
+            }
+
+            .connector {
+                left: 40px;
+            }
+
+            .step-title {
+                font-size: 12px;
+            }
+
+            .step-description {
+                font-size: 9px;
+            }
+
+            .cta-button {
+                font-size: 11px;
+                padding: 12px 30px;
+            }
+        }
+
+        /* Pulse animation for step numbers */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7);
+            }
+
+            50% {
+                box-shadow: 0 0 0 15px rgba(255, 215, 0, 0);
+            }
+        }
+
+        .step-number {
+            animation: pulse 2s infinite;
+        }
+
+        .step:nth-child(1) .step-number {
+            animation-delay: 0s;
+        }
+
+        .step:nth-child(2) .step-number {
+            animation-delay: 0.3s;
+        }
+
+        .step:nth-child(3) .step-number {
+            animation-delay: 0.6s;
+        }
+
+        .step:nth-child(4) .step-number {
+            animation-delay: 0.9s;
+        }
+
+        .step:nth-child(5) .step-number {
+            animation-delay: 1.2s;
+        }
+
+        .step:nth-child(6) .step-number {
+            animation-delay: 1.5s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="onboarding-container">
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+
+        <div class="header">
+            <h1>WELCOME TO YOUR<br>WELLNESS JOURNEY!</h1>
+            <p>Here's how it works in 6 simple steps</p>
+        </div>
+
+        <div class="steps-container">
+            <div class="connector"></div>
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <div class="step-title">COMPLETE CHALLENGES</div>
+                    <div class="step-description">Take on daily wellness challenges to improve your health and build
+                        positive habits</div>
+                </div>
+                <div class="step-icon">✅</div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <div class="step-title">EARN POINTS</div>
+                    <div class="step-description">Every challenge you complete rewards you with points to unlock new
+                        features</div>
+                </div>
+                <div class="step-icon">⭐</div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <div class="step-title">UNLOCK CHARACTERS</div>
+                    <div class="step-description">Use your points to unlock unique characters and build your collection
+                    </div>
+                </div>
+                <div class="step-icon">🎮</div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <div class="step-title">UPGRADE CHARACTERS</div>
+                    <div class="step-description">Level up your characters to make them stronger and more powerful</div>
+                </div>
+                <div class="step-icon">⚡</div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <div class="step-title">MAINTAIN YOUR STREAK</div>
+                    <div class="step-description">Complete challenges daily to build and maintain your streak for bonus
+                        rewards</div>
+                </div>
+                <div class="step-icon">🔥</div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">6</div>
+                <div class="step-content">
+                    <div class="step-title">COMPETE WITH OTHERS!</div>
+                    <div class="step-description">Climb the leaderboard and see how you rank against other wellness
+                        champions</div>
+                </div>
+                <div class="step-icon">🏆</div>
+            </div>
+        </div>
+
+        <div class="cta-section">
+            <a href="challenges.html" class="cta-button">
+                PROCEED <span class="arrow">→</span>
+            </a>
+        </div>
+    </div>
+</body>
+
+</html>

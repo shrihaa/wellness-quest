@@ -49,8 +49,7 @@
 
                 if (response.ok) {
                     alert('Account created! Database updated.');
-                    // Browser automatically handles the Cookie now. No localStorage needed.
-                    window.location.href = 'characters.html';
+                    window.location.href = 'onboarding.html';
                 } else {
                     alert(data.message || 'Signup failed');
                 }
