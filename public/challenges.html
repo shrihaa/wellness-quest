@@ -108,7 +108,7 @@
         let menuOpen = false;
         let activeTab = 'all';
 
-        // Load challenges on page load - ONLY FROM DATABASE
+        // Load challenges on page load 
         window.addEventListener('DOMContentLoaded', async () => {
             try {
                 console.log('Fetching challenges from:', API_BASE_URL);
@@ -233,11 +233,6 @@
         async function handleDeleteChallenge(challengeId, event) {
             event.stopPropagation();
 
-            // if (!confirm('Are you sure you want to delete this challenge?')) {
-            //     return;
-            // }
-
-
             try {
                 console.log('Deleting challenge with ID:', challengeId);
 
@@ -266,14 +261,12 @@
                     }]
                 }
                 );
-                //alert('Challenge deleted successfully!');
 
             } catch (error) {
                 console.error('Failed to delete challenge:', error);
 
                 if (error.message === 'Challenge not found or already deleted') {
                     alert('This challenge has already been deleted.');
-
                     // Reload from database anyway
                     const updatedChallenges = await getAllChallenges();
                     const user = JSON.parse(localStorage.getItem('user'));
@@ -322,7 +315,7 @@
             currentChallengeId = null;
         }
 
-        // Submit completion - NO localStorage usage
+        // Submit completion
         async function submitCompletion(event) {
             event.preventDefault();
 
@@ -340,7 +333,7 @@
                     const totalPoints = result.total_points;
 
                     closePopup();
-                    // alert(`Challenge completed! You earned ${pointsEarned} points!`);
+
                     popup.show({
                         type: 'success',
                         title: 'Challenge Completed!',
@@ -385,7 +378,7 @@
                 const newChallenge = await createChallenge(description, points);
                 console.log('Challenge created:', newChallenge);
 
-                // Reload all challenges from backend (NO localStorage)
+                // Reload all challenges from backend
                 const updatedChallenges = await getAllChallenges();
                 const user = JSON.parse(localStorage.getItem('user'));
 
@@ -399,8 +392,6 @@
                 document.getElementById('challengeDesc').value = '';
                 document.getElementById('pointReward').value = '';
                 toggleCreateForm();
-
-                // alert('Challenge created successfully! 🎉');
 
                 // Switch to "My Challenges" tab
                 activeTab = 'my';

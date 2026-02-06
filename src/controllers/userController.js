@@ -196,7 +196,7 @@ module.exports.checkIfUserIdExists = (req, res, next) => {
     userModel.getUsersById(data, callback);
     //call function in the model to execute the sql queries
 }
-// Delete user by ID
+// function to delete user by its id
 module.exports.deleteUserById = (req, res, next) => {
     if (req.params.id == undefined) {
         return res.status(400).json({ message: "Missing required fields" });
@@ -245,7 +245,7 @@ module.exports.getUserCompletions = (req, res, next) => {
     userModel.getCompletionsByUserId(data, callback);
 }
 
-// Get top 5 users for leaderboard
+// function to get top 5 users by points
 module.exports.getTopUsers = (req, res, next) => {
     const callback = (error, results, fields) => {
         if (error) {
@@ -258,7 +258,7 @@ module.exports.getTopUsers = (req, res, next) => {
     userModel.getTopUsers(callback);
 };
 
-// Get user rank
+// function to get user rank by user id
 module.exports.getUserRank = (req, res, next) => {
     if (req.params.id == undefined) {
         return res.status(400).json({ message: "Missing required fields" });
@@ -282,7 +282,7 @@ module.exports.getUserRank = (req, res, next) => {
     userModel.getUserRank(data, callback);
 };
 
-// Get top 5 latest completed challenges by user
+// function to get latest completions for a user
 module.exports.getLatestCompletions = (req, res, next) => {
     if (req.params.id == undefined) {
         return res.status(400).json({ message: "Missing required fields" });

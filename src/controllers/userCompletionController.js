@@ -59,7 +59,7 @@ module.exports.checkUserCompletion = (req, res) => {
 
     userCompletionModel.checkCompletion(data, callback);
 };
-
+// function to create a new completion record
 module.exports.createCompletion = (req, res, next) => {
     if (req.params.id == undefined || req.body.user_id == undefined || req.body.details == undefined) {
         return res.status(400).json({ message: "Missing required fields" });
@@ -90,6 +90,7 @@ module.exports.createCompletion = (req, res, next) => {
     userCompletionModel.createCompletion(data, callback);
 };
 
+// function to add points to user after completing a challenge
 module.exports.addPointsToUser = (req, res, next) => {
     const userModel = require('../models/userModel');
     const challengeModel = require('../models/wellnessChallengeModel');
@@ -140,6 +141,7 @@ module.exports.addPointsToUser = (req, res, next) => {
     });
 };
 
+//function to get the completion details along with points earned
 module.exports.getCompletion = (req, res, next) => {
     const data = {
         complete_id: res.locals.complete_id
@@ -165,6 +167,8 @@ module.exports.getCompletion = (req, res, next) => {
     userCompletionModel.getCompletion(data, callback);
 };
 
+
+//functions to get all users who have completed a specific challenge
 module.exports.getUsersByChallengeId = (req, res, next) => {
     if (req.params.id == undefined) {
         return res.status(400).json({ message: "Missing required fields" });

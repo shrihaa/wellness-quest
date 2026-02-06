@@ -13,6 +13,7 @@
 </head>
 
 <body>
+    <!-- Hamburger Menu -->
     <div class="hamburger-menu">
         <button class="hamburger" onclick="toggleMenu(event)">
             <span class="bar"></span>
@@ -31,7 +32,7 @@
         <div class="shape"></div>
         <div class="shape"></div>
     </div>
-
+    <!-- LogIn Section -->
     <div class="container">
         <div class="game-border">
             <h1 class="title">WELLNESS<br>CHALLENGE</h1>
@@ -86,41 +87,10 @@
                     window.location.href = data.redirect; // challenges.html
                 } else {
                     popup.error(
-                       'Login Failed',
+                        'Login Failed',
                         data.message
                     );
                 }
-
-                // console.log('Login response:', data);
-
-                // // Check if login was successful
-                // if (!response.ok) {
-                //     alert(data.message || 'Login failed');
-                //     return;
-                // }
-
-                // if (!data.token) {
-                //     alert('Server did not return a token');
-                //     return;
-                // }
-
-                // // ✅ FIX: Build user object from the flat response structure
-                // const user = {
-                //     user_id: data.user_id,
-                //     username: data.username,
-                //     points: data.points || 0
-                // };
-
-                // console.log('✓ Login successful! Saving data...');
-
-                // // Save to localStorage
-                // localStorage.setItem('token', data.token);
-                // localStorage.setItem('user', JSON.stringify(user));
-
-                // console.log('✓ Redirecting to characters.html');
-
-                // // Redirect
-                // window.location.href = 'characters.html';
 
             } catch (error) {
                 console.error('Login error:', error);

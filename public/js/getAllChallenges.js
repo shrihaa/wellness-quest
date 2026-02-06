@@ -1,3 +1,4 @@
+// code to fetch all challenges from the backend API
 async function getAllChallenges() {
     const user = JSON.parse(localStorage.getItem('user'));
 

@@ -1,6 +1,5 @@
 /**
- * Submit challenge completion - NO localStorage caching
- * All data comes from database
+ * Submit challenge completion to backend and update UI
  */
 async function submitCompletion(event) {
     event.preventDefault();

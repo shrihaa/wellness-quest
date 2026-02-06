@@ -3,8 +3,8 @@ You are required to build your folder structures for your project.
 # Wellness Challenge Web Application - CA2
 
 ## 📌 Project Information
-- **Student ID**: PYYYYYY
-- **Class**: [Your Class]
+- **Student ID**: P2518312
+- **Class**: DAAA/FT/1B/06
 - **Assignment**: CA2 - Backend Web Development
 - **Semester**: 2025/2026 Semester 2
 

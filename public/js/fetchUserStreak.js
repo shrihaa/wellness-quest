@@ -1,3 +1,5 @@
+// code to fetch and display user streak information
+
 // Fetch user streak data
 async function fetchUserStreak(userId) {
     try {

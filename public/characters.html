@@ -13,6 +13,7 @@
 </head>
 
 <body>
+    <!--hamburger menu-->
     <div class="hamburger-menu">
         <button class="hamburger" onclick="toggleMenu(event)">
             <span class="bar"></span>
@@ -25,7 +26,7 @@
             <a href="profile.html" class="menu-item">PROFILE</a>
         </nav>
     </div>
-
+    <!-- points section -->
     <div class="container">
         <div style="text-align: center; margin-bottom: 30px;">
             <h1 class="page-title">CHARACTERS</h1>
@@ -33,14 +34,14 @@
                 <p>AVAILABLE POINTS: <span id="user-points">0</span></p>
             </div>
         </div>
-
+        <!-- MY characters section -->
         <section class="characters-section">
             <h2 class="section-title">MY COLLECTION</h2>
             <div class="characters-grid" id="my-characters-grid">
                 <p class="loading-text">Loading your team...</p>
             </div>
         </section>
-
+        <!-- ALL characters section -->
         <section class="characters-section">
             <h2 class="section-title">CHARACTER LIBRARY</h2>
             <div class="characters-grid" id="all-characters-grid">
@@ -73,7 +74,7 @@
         // Initialize menuOpen FIRST before any HTML can call toggleMenu
         let menuOpen = false;
 
-        // Image error handler - must be defined early for inline onerror handlers
+        // Image error handler - defined early for inline onerror handlers
         function handleImageError(img) {
             console.warn('Image failed to load:', img.src);
             img.src = './imgs/placeholder.png';
@@ -91,7 +92,7 @@
         let currentModalChar = null;
         let currentPreviewLevel = 1;
 
-        // Safely parse user data from localStorage
+        // Parse user data from localStorage
         try {
             const userStr = localStorage.getItem('user');
             if (userStr && userStr !== 'undefined') {
@@ -192,7 +193,7 @@
 
         function renderMyCharacters() {
             const grid = document.getElementById('my-characters-grid');
-            // 'owned' should be returned as 1 from your SQL query (via the LEFT JOIN)
+            // 'owned' should be returned as 1 from SQL query (via the LEFT JOIN)
             const owned = allCharactersData.filter(c => c.owned === 1 || c.owned === true);
 
             if (owned.length === 0) {
@@ -255,7 +256,7 @@
                     animation: 'points',
                     buttons: [{ text: 'OK', style: 'primary' }]
                 });
-                return; // CRITICAL: Stop the function here so the fetch doesn't run!
+                return; 
             }
             popup.confirm('Unlock Character',
                 'Are you sure you want to unlock this character?',
@@ -285,7 +286,7 @@
 
                 const result = await response.json();
 
-                // 3. Handle non-OK responses (like your 400 error)
+                // 3. Handle error responses (not OK status)
                 if (!response.ok) {
                     console.error('Server rejected the request:', result);
                     alert(`Unlock failed: ${result.message || 'Unknown error'}`);
@@ -319,7 +320,7 @@
                     animation: 'points',
                     buttons: [{ text: 'OK', style: 'primary' }]
                 });
-                return; // Add return here to stop execution
+                return; // Added return here to stop execution
             }
             popup.confirm('Upgrade Character',
                 'Are you sure you want to upgrade this character?',
@@ -337,7 +338,6 @@
             const currentLevel = character.character_level || 1;
             const newLevel = currentLevel + 1;
 
-            //if (confirm('Upgrade this character for 50 points?')) {
             try {
                 const response = await fetch(`${BASE_URL}/characters/upgrade`, {
                     method: 'POST',
@@ -370,7 +370,7 @@
 
         function getImagePath(name, lvl) {
             const level = lvl || 1;
-            // Assumes level 1 is name.png and level 2+ is name(2).png
+            // level 1 is name.png and level 2+ is name(2).png
             return level === 1 ? `./imgs/${name}.png` : `./imgs/${name}(${level}).png`;
         }
 

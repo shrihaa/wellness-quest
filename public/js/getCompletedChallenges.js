@@ -1,4 +1,4 @@
-// Get top 5 latest completed challenges for a user
+// code to fetch completed challenges for a user from the backend API
 async function getCompletedChallenges(userId) {
     try {
         const user = JSON.parse(localStorage.getItem('user'));

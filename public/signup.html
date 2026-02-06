@@ -13,6 +13,7 @@
 </head>
 
 <body>
+    <!-- Sign up section -->
     <div class="container">
         <div class="game-border">
             <h1 class="title">WELLNESS<br>CHALLENGE</h1>
@@ -51,7 +52,7 @@
                 const data = await response.json();
 
                 if (response.ok) {
-                    // alert('Account created! Database updated.');
+                    // Redirect to onboarding with popup
                     popup.show({
                         type:'success',
                         title: 'Account Created!',
@@ -62,7 +63,6 @@
                         }}]
                     }
                     );
-                   // window.location.href = 'onboarding.html';
                 } else {
                     alert(data.message || 'Signup failed');
                 }

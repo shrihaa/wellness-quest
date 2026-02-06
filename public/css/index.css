@@ -1,3 +1,4 @@
+/* styles for hamburger menu */
 .hamburger-menu {
     position: fixed;
     top: 30px;
@@ -76,6 +77,8 @@
     padding-left: 25px;
 }
 
+/* overall styles */
+
 * {
     margin: 0;
     padding: 0;
@@ -94,7 +97,7 @@ body {
     overflow: hidden;
 }
 
-/* Animated background elements */
+/* styles for animated background elements */
 .bg-shapes {
     position: absolute;
     width: 100%;
@@ -189,7 +192,7 @@ body {
     position: relative;
 }
 
-/* Decorative corners */
+/* styles for decorative corners */
 .corner {
     position: absolute;
     width: 20px;
@@ -225,6 +228,7 @@ body {
     border-top: none;
 }
 
+/* styles for title & description */
 .title {
     font-size: 28px;
     text-align: center;
@@ -251,6 +255,7 @@ body {
     margin-bottom: 30px;
 }
 
+/* styles for input fields */
 .input-field {
     font-family: 'Press Start 2P', cursive;
     font-size: 10px;
@@ -273,6 +278,7 @@ body {
     transform: scale(1.02);
 }
 
+/* styles for buttons */
 .btn {
     font-family: 'Press Start 2P', cursive;
     font-size: 12px;
@@ -320,6 +326,7 @@ body {
     box-shadow: 0 5px 0 #0088aa, 0 0 20px rgba(0, 212, 255, 0.5);
 }
 
+/* styles for signup section */
 .signup-section {
     text-align: center;
     margin-top: 30px;
@@ -347,7 +354,7 @@ body {
     box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
 }
 
-/* Responsive design */
+/* styles for responsive design */
 @media (max-width: 600px) {
     .title {
         font-size: 22px;
@@ -366,7 +373,7 @@ body {
     }
 }
 
-/* Add these to your existing index.css */
+/* styles for input (password) hints and rules */
 
 .password-hint {
     display: block;
@@ -404,7 +411,7 @@ body {
     transition: color 0.3s;
 }
 
-/* Responsive adjustments */
+/* styles for responsive adjustments */
 @media (max-width: 768px) {
     .password-hint {
         font-size: 10px;

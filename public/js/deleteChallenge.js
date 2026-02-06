@@ -1,4 +1,4 @@
-// Delete a challenge by its ID
+// code to delete a challenge by sending a DELETE request to the backend API
 async function deleteChallenge(challengeId) {
     try {
         const user = JSON.parse(localStorage.getItem('user'));

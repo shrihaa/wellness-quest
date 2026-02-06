@@ -1,3 +1,4 @@
+/* overall styles */
 * {
     margin: 0;
     padding: 0;
@@ -13,7 +14,7 @@ body {
     padding: 20px;
 }
 
-/* Animated background elements */
+/* styles for background shapes */
 .bg-shapes {
     position: fixed;
     width: 100%;
@@ -81,7 +82,7 @@ body {
     }
 }
 
-/* Hamburger Menu */
+/* styles for hamburger menu */
 .hamburger-menu {
     position: fixed;
     top: 30px;
@@ -193,7 +194,7 @@ body {
     color: #00d4ff;
 }
 
-/* Profile Container */
+/* styles for profile container */
 .profile-container {
     max-width: 900px;
     margin: 80px auto 40px;
@@ -205,7 +206,7 @@ body {
     gap: 30px;
 }
 
-/* Profile Card */
+/* styles for profile card */
 .profile-card {
     background: rgba(26, 26, 46, 0.95);
     border: 4px solid #ffd700;
@@ -321,7 +322,7 @@ body {
     }
 }
 
-/* Streaks Container - Side by Side */
+/* styles for side by side streak controllers */
 .streaks-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -329,7 +330,7 @@ body {
     animation: fadeIn 0.5s ease-in 0.1s backwards;
 }
 
-/* Streak Card */
+/* styles for individual streak cards */
 .streak-card {
     background: rgba(26, 26, 46, 0.95);
     border: 4px solid #00d4ff;
@@ -378,7 +379,7 @@ body {
     }
 }
 
-/* Different icon for longest streak */
+/* different icon for longest streak */
 .streak-card:last-child .fire-icon {
     animation: bounce 2s infinite;
 }
@@ -401,7 +402,7 @@ body {
     text-shadow: 2px 2px 0 #00d4ff, 0 0 15px rgba(255, 215, 0, 0.6);
 }
 
-/* Leaderboard Section */
+/* styles for leaderboard section */
 .leaderboard-section {
     background: rgba(26, 26, 46, 0.95);
     border: 4px solid #ffd700;
@@ -548,7 +549,7 @@ body {
     margin-left: 10px;
 }
 
-/* Completions Card */
+/* styles for completions card */
 .completions-card {
     background: rgba(26, 26, 46, 0.95);
     border: 4px solid #00d4ff;
@@ -568,7 +569,7 @@ body {
     padding-right: 5px;
 }
 
-/* Custom Scrollbar for completions */
+/* styles for custom scrollbar for completions */
 .completions-list::-webkit-scrollbar {
     width: 8px;
 }
@@ -689,7 +690,7 @@ body {
     color: #ff6b6b;
 }
 
-/* Actions Section */
+/* styles for actions section */
 .actions-section {
     display: flex;
     flex-direction: column;
@@ -762,7 +763,7 @@ body {
     border-color: #ff6666;
 }
 
-/* CTA Section */
+/* styles for CTA section */
 .cta-section {
     background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(0, 212, 255, 0.15));
     border: 3px solid #ffd700;
@@ -808,7 +809,7 @@ body {
     width: 100%;
 }
 
-/* Responsive Design */
+/* styles for responsive design */
 @media (max-width: 768px) {
     .hamburger-menu {
         top: 20px;

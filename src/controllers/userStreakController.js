@@ -1,6 +1,6 @@
 const userStreakModel = require('../models/userStreakModel');
 
-// Helper function to get today's date in YYYY-MM-DD format
+// function to get today's date in YYYY-MM-DD format
 const getTodayDate = () => {
     const today = new Date();
     const year = today.getFullYear();
@@ -9,7 +9,7 @@ const getTodayDate = () => {
     return `${year}-${month}-${day}`;
 };
 
-// Helper function to get yesterday's date
+// function to get yesterday's date
 const getYesterdayDate = () => {
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
@@ -19,7 +19,7 @@ const getYesterdayDate = () => {
     return `${year}-${month}-${day}`;
 };
 
-// Helper to normalize date to YYYY-MM-DD format
+// function to normalize date to YYYY-MM-DD format
 const normalizeDate = (date) => {
     if (!date) return null;
 
@@ -36,7 +36,7 @@ const normalizeDate = (date) => {
     return `${year}-${month}-${day}`;
 };
 
-// Update streak when a challenge is completed
+// function to update streak when a challenge is completed
 module.exports.updateStreakOnCompletion = (req, res, next) => {
     const userId = res.locals.user_id;
     const todayDate = getTodayDate();

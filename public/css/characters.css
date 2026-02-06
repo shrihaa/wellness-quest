@@ -1,4 +1,4 @@
-/* --- Base Styles --- */
+/* overall styles */
 * {
     margin: 0;
     padding: 0;
@@ -16,7 +16,7 @@ body {
     line-height: 1.4;
 }
 
-/* --- Navigation & Menu --- */
+/* styles for hamburger menu */
 .hamburger-menu {
     position: fixed;
     top: 30px;
@@ -103,7 +103,7 @@ body {
     border-left: 4px solid #00d4ff;
 }
 
-/* Menu Overlay */
+/* styles for menu overlay */
 .menu-overlay {
     position: fixed;
     top: 0;
@@ -122,7 +122,7 @@ body {
     visibility: visible;
 }
 
-/* --- Points Banner --- */
+/* styles for points banner */
 .points-banner {
     background: rgba(0, 0, 0, 0.7);
     display: inline-block;
@@ -144,7 +144,7 @@ body {
     text-shadow: 0 0 5px #ffd700;
 }
 
-/* --- Layout & Container --- */
+/* styles for container */
 .container {
     max-width: 1200px;
     margin: 100px auto 40px;
@@ -179,7 +179,7 @@ body {
     padding-left: 15px;
 }
 
-/* --- Characters Grid & Cards --- */
+/* styles for characters grids & cards */
 .characters-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -215,7 +215,7 @@ body {
     filter: grayscale(0.8);
 }
 
-/* --- Images --- */
+/* styles for images */
 .character-image-placeholder {
     width: 100%;
     height: 200px;
@@ -234,7 +234,6 @@ body {
     max-height: 85%;
     object-fit: contain;
     image-rendering: pixelated;
-    /* Essential for your retro characters */
     transition: 0.3s;
 }
 
@@ -249,7 +248,7 @@ body {
     pointer-events: none;
 }
 
-/* --- Content --- */
+/* styles for character name */
 .character-name {
     font-size: 12px;
     margin-bottom: 15px;
@@ -268,6 +267,7 @@ body {
     border-radius: 4px;
 }
 
+/* styles for action buttons */
 .action-btn {
     font-family: 'Press Start 2P', cursive;
     font-size: 9px;
@@ -310,7 +310,7 @@ body {
     border-radius: 4px;
 }
 
-/* --- Modals --- */
+/* styles for modals */
 .modal {
     display: none;
     position: fixed;
@@ -389,7 +389,7 @@ body {
     transform: scale(1.2);
 }
 
-/* --- CTA Section --- */
+/* styles for cta section */
 .cta-section {
     text-align: center;
     margin: 60px 0;
@@ -415,7 +415,7 @@ body {
     color: #000;
 }
 
-/* --- Responsive --- */
+/* styles for responsive design */
 @media (max-width: 768px) {
     .container {
         margin-top: 80px;

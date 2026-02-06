@@ -1,6 +1,6 @@
 /**
  * Retro Gaming Popup System
- * Reusable popup with Lottie animations
+ * Reusable popup.css with Lottie animations
  */
 
 class GamePopup {
@@ -11,7 +11,7 @@ class GamePopup {
     }
 
     init() {
-        // Create popup HTML structure if it doesn't exist
+        // Create popup HTML structure
         if (!document.getElementById('game-popup-overlay')) {
             const popupHTML = `
                 <div id="game-popup-overlay" class="popup-overlay">
@@ -210,23 +210,6 @@ class GamePopup {
             title: title,
             description: description,
             animation: 'warning',
-            buttons: [{
-                text: 'OK',
-                style: 'primary',
-                onClick: onOk
-            }]
-        });
-    }
-
-    /**
-     * Quick info popup
-     */
-    info(title, description, onOk) {
-        this.show({
-            type: 'info',
-            title: title,
-            description: description,
-            animation: 'info',
             buttons: [{
                 text: 'OK',
                 style: 'primary',

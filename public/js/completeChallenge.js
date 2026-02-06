@@ -1,9 +1,7 @@
 /**
- * Complete a challenge - saves to database only
- * NO localStorage for challenge data
+ * code to mark a challenge as complete by sending data to the backend API
  */
 async function completeChallenge(challengeId, note = '') {
-    // Get the logged-in user from localStorage (only for user_id)
     const user = JSON.parse(localStorage.getItem('user'));
     console.log('User from localStorage:', user);
 

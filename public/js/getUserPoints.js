@@ -1,11 +1,6 @@
-// fetchUserPoints.js - Fetch and update user points from backend
-
+// code to fetch and update user points from the backend API
 const API_BASE_URL = 'http://localhost:3000/api';
 
-/**
- * Fetch user points from the backend and update localStorage
- * @returns {Promise<number|null>} The user's current points or null if error
- */
 async function fetchUserPoints() {
     const user = JSON.parse(localStorage.getItem('user'));
 

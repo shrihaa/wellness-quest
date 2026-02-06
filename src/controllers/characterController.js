@@ -38,7 +38,7 @@ module.exports.unlockCharacter = (req, res) => {
 
             if (points < points_needed) return res.status(400).json({ success: false, message: "Not enough points!" });
 
-            // C. Transaction: Deduct points and Grant character
+            // C. Deduct points and Grant character
             pool.query('UPDATE User SET points = points - ? WHERE user_id = ?', [points_needed, user_id], (err) => {
                 if (err) return res.status(500).json({ success: false, message: "Deduction failed" });
 
