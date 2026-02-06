@@ -27,22 +27,13 @@ A gamified wellness challenge web application that helps users build healthy hab
 - View created challenges
 
 ### 3. Gamification System
-- **Levels**: Progress through levels based on points earned
-- **Badges**: Earn achievement badges for milestones
+- **Characters**: Unlock & Upgrade characters using points earned
 - **Streaks**: Track consecutive days of challenge completion
 - Real-time progress tracking
 
-### 4. Review System
-- 1-5 star rating system
-- Write text reviews for completed challenges
-- Edit and delete own reviews
-- View all reviews from other users
-
-### 5. Interactive Dashboard
+### 4. Interactive Dashboard
 - User statistics (points, completions)
-- Current level with progress bar
 - Streak counter
-- Badge collection display
 - Recent challenges overview
 
 ## 🛠️ Technology Stack
@@ -53,12 +44,11 @@ A gamified wellness challenge web application that helps users build healthy hab
 - MySQL Database
 - JWT (jsonwebtoken)
 - Bcrypt for password hashing
-- CORS for cross-origin requests
 
 ### Frontend
 - HTML5
-- CSS3 (Custom styling)
-- Vanilla JavaScript
+- CSS (Custom styling)
+- JavaScript
 - Fetch API for HTTP requests
 
 ## 📦 Installation & Setup
@@ -66,7 +56,7 @@ A gamified wellness challenge web application that helps users build healthy hab
 ### Prerequisites
 - Node.js (v14 or higher)
 - MySQL (v5.7 or higher)
-- npm or yarn
+- npm
 
 ### Step 1: Clone Repository
 ```bash
@@ -89,7 +79,7 @@ USE wellness_challenge;
 2. Run the SQL scripts to create tables:
 ```bash
 # Import your CA1 tables first
-# Then add the password column and Review table
+# Then add the new tables
 ```
 
 3. (Optional) Import sample data for testing
@@ -121,32 +111,67 @@ or if using a separate frontend server, open `public/index.html` directly.
 
 ## 📁 Project Structure
 ```
-BED-CA2-PYYYYYY-CLASS/
+BED-CA2-P2518312-SHRIHAA/
+├── node_modules/
 ├── public/
-│   ├── index.html
-│   ├── dashboard.html
+│   ├── animations/
+│   ├── css/
+│   │   ├── challenges.css
+│   │   ├── characters.css
+│   │   ├── index.css
+│   │   ├── popup.css
+│   │   ├── profile.css
+│   │   └── streak-banner.css
+│   ├── imgs/
+│   ├── js/
+│   │   ├── characterAPI.js
+│   │   ├── completeChallenge.js
+│   │   ├── createChallenge.js
+│   │   ├── deleteChallenge.js
+│   │   ├── fetchUserStreak.js
+│   │   ├── getAllChallenges.js
+│   │   ├── getCompletedChallenges.js
+│   │   ├── getUserPoints.js
+│   │   ├── popup.js
+│   │   └── submitCompletion.js
 │   ├── challenges.html
-│   ├── my-challenges.html
-│   ├── challenge-details.html
-│   ├── styles/
-│   │   └── main.css
-│   └── js/
-│       ├── auth.js
-│       ├── api.js
-│       ├── dashboard.js
-│       ├── challenges.js
-│       ├── my-challenges.js
-│       └── challenge-details.js
-├── routes/
-│   ├── auth.js
-│   ├── users.js
-│   ├── challenges.js
-│   └── reviews.js
-├── middleware/
-│   └── auth.js
-├── config/
-│   └── database.js
-├── server.js
+│   ├── characters.html
+│   ├── index.html
+│   ├── onboarding.html
+│   ├── profile.html
+│   └── signup.html
+├── src/
+│   ├── configs/
+│   │   ├── createSchema.js
+│   │   └── initTables.js
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── characterController.js
+│   │   ├── userCompletionController.js
+│   │   ├── userController.js
+│   │   ├── userStreakController.js
+│   │   └── wellnessChallengeController.js
+│   ├── models/
+│   │   ├── authModel.js
+│   │   ├── characterModel.js
+│   │   ├── userCharacterModel.js
+│   │   ├── userCompletionModel.js
+│   │   ├── userModel.js
+│   │   ├── userStreakModel.js
+│   │   └── wellnessChallengeModel.js
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── challengesRoutes.js
+│   │   ├── characterRoutes.js
+│   │   ├── mainRoutes.js
+│   │   └── usersRoutes.js
+│   └── services/
+│       └── db.js
+├── .env
+├── .gitignore
+├── app.js
+├── index.js
+├── package-lock.json
 ├── package.json
 └── README.md
 ```

@@ -67,7 +67,7 @@
             const password = document.getElementById('password').value;
 
             if (!username || !password) {
-                alert('Please enter both username and password');
+                popup.error('Unable to Login', 'Please enter both username and password');
                 return;
             }
 

@@ -9,7 +9,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <!-- Popup Styles -->
     <link rel="stylesheet" href="./css/popup.css">
-
 </head>
 
 <body>
@@ -21,8 +20,29 @@
 
             <div class="form-container">
                 <input type="text" class="input-field" placeholder="USERNAME" id="signupUsername">
+
+                <div class="requirements" id="usernameRequirements">
+                    <div class="requirements-title">USERNAME REQUIREMENTS:</div>
+                    <div class="requirement" id="usernameLength">At least 5 characters</div>
+                </div>
+
                 <input type="password" class="input-field" placeholder="PASSWORD" id="signupPassword">
+
+                <div class="requirements" id="passwordRequirements">
+                    <div class="requirements-title">PASSWORD REQUIREMENTS:</div>
+                    <div class="requirement" id="passwordLength">At least 8 characters</div>
+                    <div class="requirement" id="passwordNumber">Contains a number</div>
+                    <div class="requirement" id="passwordUppercase">Contains uppercase letter</div>
+                    <div class="requirement" id="passwordLowercase">Contains lowercase letter</div>
+                    <div class="requirement" id="passwordSpecial">Contains special character (!@#$%^&*)</div>
+                </div>
+
                 <input type="password" class="input-field" placeholder="CONFIRM PASSWORD" id="confirmPassword">
+
+                <div class="requirements">
+                    <div class="requirement" id="passwordMatch">Passwords match</div>
+                </div>
+
                 <button class="btn btn-secondary" onclick="signUp()">CREATE ACCOUNT</button>
             </div>
 
@@ -35,12 +55,74 @@
     <script>
         const API_BASE_URL = 'http://localhost:3000/api';
 
+        // Real-time validation
+        const usernameInput = document.getElementById('signupUsername');
+        const passwordInput = document.getElementById('signupPassword');
+        const confirmInput = document.getElementById('confirmPassword');
+
+        usernameInput.addEventListener('input', validateUsername);
+        passwordInput.addEventListener('input', validatePassword);
+        confirmInput.addEventListener('input', validatePasswordMatch);
+
+        function validateUsername() {
+            const username = usernameInput.value;
+            const lengthReq = document.getElementById('usernameLength');
+
+            if (username.length >= 5) {
+                lengthReq.classList.add('met');
+            } else {
+                lengthReq.classList.remove('met');
+            }
+        }
+
+        function validatePassword() {
+            const password = passwordInput.value;
+
+            // Check length
+            const lengthReq = document.getElementById('passwordLength');
+            lengthReq.classList.toggle('met', password.length >= 8);
+
+            // Check for number
+            const numberReq = document.getElementById('passwordNumber');
+            numberReq.classList.toggle('met', /\d/.test(password));
+
+            // Check for uppercase
+            const uppercaseReq = document.getElementById('passwordUppercase');
+            uppercaseReq.classList.toggle('met', /[A-Z]/.test(password));
+
+            // Check for lowercase
+            const lowercaseReq = document.getElementById('passwordLowercase');
+            lowercaseReq.classList.toggle('met', /[a-z]/.test(password));
+
+            // Check for special character
+            const specialReq = document.getElementById('passwordSpecial');
+            specialReq.classList.toggle('met', /[!@#$%^&*]/.test(password));
+
+            // Also validate password match when password changes
+            validatePasswordMatch();
+        }
+
+        function validatePasswordMatch() {
+            const password = passwordInput.value;
+            const confirm = confirmInput.value;
+            const matchReq = document.getElementById('passwordMatch');
+
+            if (confirm.length > 0) {
+                matchReq.classList.toggle('met', password === confirm);
+            } else {
+                matchReq.classList.remove('met');
+            }
+        }
+
         async function signUp() {
             const username = document.getElementById('signupUsername').value;
             const password = document.getElementById('signupPassword').value;
             const confirm = document.getElementById('confirmPassword').value;
 
-            if (password !== confirm) return alert("Passwords don't match");
+            if (password !== confirm) {
+                popup.error('Incorrect data', 'Passwords do not match');
+                return;
+            }
 
             try {
                 const response = await fetch(`${API_BASE_URL}/auth/register`, {
@@ -54,17 +136,22 @@
                 if (response.ok) {
                     // Redirect to onboarding with popup
                     popup.show({
-                        type:'success',
+                        type: 'success',
                         title: 'Account Created!',
                         description: 'Hooray! Your account has been created successfully.',
                         animation: 'welcome',
-                        buttons: [{text: 'Proceed', style: 'primary', onClick: () => {
-                            window.location.href = 'onboarding.html';
-                        }}]
-                    }
-                    );
+                        buttons: [{
+                            text: 'Proceed', style: 'primary', onClick: () => {
+                                window.location.href = 'onboarding.html';
+                            }
+                        }]
+                    });
                 } else {
-                    alert(data.message || 'Signup failed');
+                    const errorMessage = data.errors ? data.errors.join('\n') : data.message;
+                    popup.error(
+                        'Signup Failed',
+                        errorMessage
+                    );
                 }
             } catch (err) {
                 alert('Server connection failed. Is your backend running?');

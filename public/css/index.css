@@ -94,7 +94,7 @@ body {
     align-items: center;
     color: #fff;
     position: relative;
-    overflow: hidden;
+
 }
 
 /* styles for animated background elements */
@@ -424,4 +424,39 @@ body {
     .password-rules li {
         font-size: 11px;
     }
+}
+
+.requirements {
+    text-align: left;
+    margin: 15px 0;
+    font-size: 10px;
+    color: #888;
+}
+
+.requirement {
+    margin: 5px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.requirement::before {
+    content: '✗';
+    color: #ff4444;
+    font-weight: bold;
+}
+
+.requirement.met::before {
+    content: '✓';
+    color: #44ff44;
+}
+
+.requirement.met {
+    color: #44ff44;
+}
+
+.requirements-title {
+    font-size: 11px;
+    color: #fff;
+    margin-bottom: 8px;
 }
