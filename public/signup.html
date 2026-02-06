@@ -7,6 +7,9 @@
     <title>Wellness Challenge - Sign Up</title>
     <link rel="stylesheet" href="./css/index.css">
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Popup Styles -->
+    <link rel="stylesheet" href="./css/popup.css">
+
 </head>
 
 <body>
@@ -48,8 +51,18 @@
                 const data = await response.json();
 
                 if (response.ok) {
-                    alert('Account created! Database updated.');
-                    window.location.href = 'onboarding.html';
+                    // alert('Account created! Database updated.');
+                    popup.show({
+                        type:'success',
+                        title: 'Account Created!',
+                        description: 'Hooray! Your account has been created successfully.',
+                        animation: 'welcome',
+                        buttons: [{text: 'Proceed', style: 'primary', onClick: () => {
+                            window.location.href = 'onboarding.html';
+                        }}]
+                    }
+                    );
+                   // window.location.href = 'onboarding.html';
                 } else {
                     alert(data.message || 'Signup failed');
                 }
@@ -58,6 +71,10 @@
             }
         }
     </script>
+    <!-- Lottie Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <!-- Popup Script -->
+    <script src="./js/popup.js"></script>
 </body>
 
 </html>

@@ -5,8 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Challenges - Wellness Challenge</title>
+    <!-- Popup Styles -->
+    <link rel="stylesheet" href="./css/popup.css">
     <link rel="stylesheet" href="./css/challenges.css">
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
 </head>
 
 <body>
@@ -203,7 +206,7 @@
                         <div class="challenge-points-row">
                             <p class="challenge-points">+${challenge.points} points</p>
                             ${isOwner ?
-                    `<button class="delete-btn" onclick="handleDeleteChallenge(${challenge.challenge_id}, event)" title="Delete challenge">🗑️</button>`
+                    `<button class="delete-btn" onclick="deleteButtonClicked(${challenge.challenge_id}, event)" title="Delete challenge">🗑️</button>`
                     : ''
                 }
                         </div>
@@ -216,13 +219,24 @@
             `;
         }
 
+        function deleteButtonClicked(challengeId, event) {
+            event.stopPropagation();
+            popup.confirm('Delete Challenge',
+                'Are you sure you want to delete this challenge?',
+                () => {
+                    console.log('User confirmed deletion');
+                    handleDeleteChallenge(challengeId, event);
+                });
+        }
+
         // Handle delete challenge
         async function handleDeleteChallenge(challengeId, event) {
             event.stopPropagation();
 
-            if (!confirm('Are you sure you want to delete this challenge?')) {
-                return;
-            }
+            // if (!confirm('Are you sure you want to delete this challenge?')) {
+            //     return;
+            // }
+
 
             try {
                 console.log('Deleting challenge with ID:', challengeId);
@@ -234,14 +248,25 @@
                 const updatedChallenges = await getAllChallenges();
                 const user = JSON.parse(localStorage.getItem('user'));
 
-                allChallenges = removeDuplicateChallenges(updatedChallenges);
-                myChallenges = allChallenges.filter(c => c.creator_id === user.user_id);
-
-                // Update display
-                displayChallenges();
-
                 console.log('Challenge removed from frontend');
-                alert('Challenge deleted successfully!');
+                popup.show({
+                    type: 'success',
+                    title: 'Challenge Deleted',
+                    description: 'The challenge has been successfully deleted.',
+                    animation: 'deleted',
+                    buttons: [{
+                        text: 'OK', style: 'primary', onClick: () => {
+
+                            allChallenges = removeDuplicateChallenges(updatedChallenges);
+                            myChallenges = allChallenges.filter(c => c.creator_id === user.user_id);
+
+                            // Update display
+                            displayChallenges();
+                        }
+                    }]
+                }
+                );
+                //alert('Challenge deleted successfully!');
 
             } catch (error) {
                 console.error('Failed to delete challenge:', error);
@@ -303,6 +328,8 @@
 
             const note = document.getElementById('popupNote').value.trim();
             const challenge = allChallenges.find(c => c.challenge_id === currentChallengeId);
+            console.log(note);
+            console.log(challenge);
 
             if (challenge) {
                 try {
@@ -313,7 +340,14 @@
                     const totalPoints = result.total_points;
 
                     closePopup();
-                    alert(`Challenge completed! You earned ${pointsEarned} points!`);
+                    // alert(`Challenge completed! You earned ${pointsEarned} points!`);
+                    popup.show({
+                        type: 'success',
+                        title: 'Challenge Completed!',
+                        description: `Hooray! You earned ${pointsEarned} points!`,
+                        animation: 'confetti'
+                    }
+                    );
 
                     // Reload ALL data from database
                     const updatedChallenges = await getAllChallenges();
@@ -366,7 +400,7 @@
                 document.getElementById('pointReward').value = '';
                 toggleCreateForm();
 
-                alert('Challenge created successfully! 🎉');
+                // alert('Challenge created successfully! 🎉');
 
                 // Switch to "My Challenges" tab
                 activeTab = 'my';
@@ -445,6 +479,10 @@
             }
         });
     </script>
+    <!-- Lottie Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <!-- Popup Script -->
+    <script src="./js/popup.js"></script>
 </body>
 
 </html>

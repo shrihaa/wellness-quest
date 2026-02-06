@@ -7,6 +7,9 @@
     <title>Wellness Challenge</title>
     <link rel="stylesheet" href="./css/index.css">
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Popup Styles -->
+    <link rel="stylesheet" href="./css/popup.css">
+
 </head>
 
 <body>
@@ -77,12 +80,15 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    alert(data.message); // "login successful"
+                    // alert(data.message); // "login successful"
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data.user));
                     window.location.href = data.redirect; // challenges.html
                 } else {
-                    alert(data.message);
+                    popup.error(
+                       'Login Failed',
+                        data.message
+                    );
                 }
 
                 // console.log('Login response:', data);
@@ -178,6 +184,10 @@
         // Check login status when page loads
         document.addEventListener('DOMContentLoaded', checkIfLoggedIn);
     </script>
+    <!-- Lottie Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <!-- Popup Script -->
+    <script src="./js/popup.js"></script>
 </body>
 
 </html>
