@@ -15,6 +15,9 @@
 <body>
     <!-- Popup Overlay -->
     <div class="popup-overlay" id="popupOverlay" onclick="closePopup()"></div>
+    <!-- Edit Challenge Popup Overlay -->
+    <div class="popup-overlay" id="editPopupOverlay" onclick="closeEditPopup()"></div>
+
 
     <!-- Hamburger Menu -->
     <div class="hamburger-menu">
@@ -206,7 +209,11 @@
                         <div class="challenge-points-row">
                             <p class="challenge-points">+${challenge.points} points</p>
                             ${isOwner ?
-                    `<button class="delete-btn" onclick="deleteButtonClicked(${challenge.challenge_id}, event)" title="Delete challenge">🗑️</button>`
+                    `<div class="challenge-actions">
+                            <button class="edit-btn" onclick="handleEditChallenge(${challenge.challenge_id}, event)" title="Edit challenge">✏️</button>
+
+                    <button class="delete-btn" onclick="deleteButtonClicked(${challenge.challenge_id}, event)" title="Delete challenge">🗑️</button>
+                    </div>`
                     : ''
                 }
                         </div>
@@ -469,6 +476,138 @@
                 closeMenu();
             }
         });
+
+        // Global variable to track current edit challenge
+        let currentEditChallengeId = null;
+        let currentEditPopup = null;
+
+        // Handle edit challenge
+        function handleEditChallenge(challengeId, event) {
+            event.stopPropagation();
+
+            // Find the challenge
+            const challenge = allChallenges.find(c => c.challenge_id === challengeId);
+            if (!challenge) {
+                alert('Challenge not found');
+                return;
+            }
+
+            openEditPopup(challenge);
+        }
+
+        // Open edit popup
+        function openEditPopup(challenge) {
+            currentEditChallengeId = challenge.challenge_id;
+            const overlay = document.getElementById('editPopupOverlay');
+
+            if (!currentEditPopup) {
+                currentEditPopup = document.createElement('div');
+                currentEditPopup.className = 'popup';
+                currentEditPopup.innerHTML = `
+            <h2>Edit Challenge</h2>
+            <form onsubmit="submitEdit(event)">
+                <label for="editChallengeDesc">Challenge Description</label>
+                <textarea id="editChallengeDesc" placeholder="e.g., Take a 30-minute walk in nature" rows="4" required></textarea>
+                
+                <label for="editPointReward">Point Reward</label>
+                <input type="number" id="editPointReward" class="edit-input" placeholder="40" min="1" required>
+                <p class="suggestion-text">Suggested: 10-20 points for easy, 30-50 for medium, 60+ for hard</p>
+                
+                <div class="popup-buttons">
+                    <button type="submit" class="submit-btn">Update</button>
+                    <button type="button" onclick="closeEditPopup()" class="cancel-btn">Cancel</button>
+                </div>
+            </form>
+        `;
+                document.body.appendChild(currentEditPopup);
+            }
+
+            // Populate form with current values
+            document.getElementById('editChallengeDesc').value = challenge.description;
+            document.getElementById('editPointReward').value = challenge.points;
+
+            overlay.classList.add('active');
+            currentEditPopup.classList.add('active');
+        }
+
+        // Close edit popup
+        function closeEditPopup() {
+            const overlay = document.getElementById('editPopupOverlay');
+            overlay.classList.remove('active');
+            if (currentEditPopup) {
+                currentEditPopup.classList.remove('active');
+            }
+            currentEditChallengeId = null;
+        }
+
+        // Submit edit
+        async function submitEdit(event) {
+            event.preventDefault();
+
+            const description = document.getElementById('editChallengeDesc').value.trim();
+            const points = parseInt(document.getElementById('editPointReward').value);
+
+            if (!description || !points) {
+                alert('Please fill in all fields!');
+                return;
+            }
+
+            if (points < 1) {
+                alert('Points must be at least 1!');
+                return;
+            }
+
+            try {
+                const user = JSON.parse(localStorage.getItem('user'));
+
+                const response = await fetch(`${API_BASE_URL}/challenges/${currentEditChallengeId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: user.user_id,
+                        description: description,
+                        points: points
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Failed to update challenge');
+                }
+
+                const updatedChallenge = await response.json();
+                console.log('Challenge updated:', updatedChallenge);
+
+                // Reload all challenges from backend
+                const updatedChallenges = await getAllChallenges();
+
+                // Update both lists
+                allChallenges = removeDuplicateChallenges(updatedChallenges);
+                myChallenges = allChallenges.filter(c => c.creator_id === user.user_id);
+
+                displayChallenges();
+                closeEditPopup();
+
+                popup.success('Success!', 'Challenge updated successfully! ✨');
+
+            } catch (error) {
+                console.error('Update challenge error:', error);
+                alert(`Failed to update challenge: ${error.message}`);
+            }
+        }
+
+        // Close edit popup on Escape key
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                const editOverlay = document.getElementById('editPopupOverlay');
+                if (editOverlay && editOverlay.classList.contains('active')) {
+                    closeEditPopup();
+                }
+            }
+        });
+
     </script>
     <!-- Lottie Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
